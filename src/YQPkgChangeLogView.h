@@ -56,9 +56,27 @@ public:
 protected:
 
     /**
-     * Format a change log list in HTML
+     * Format a change log list in HTML.
      **/
     QString changeLogTable( const zypp::Changelog & changeLog ) const;
+
+    /**
+     * Return a change log entry timestamp in a human readable format,
+     * i.e., ISO date (YYYY-mm-dd).
+     **/
+    QString humanReadableTimestamp( zypp::Date date ) const;
+
+    /**
+     * Return a HTML snippet for a table cell for one change log entry:
+     * timestamp + author.
+     **/
+    QString entryHeaderCell( const QString & content ) const;
+
+    /**
+     * Return a HTML snippet for a table cell for the text content of one
+     * change log entry.
+     **/
+    QString entryContentCell( const QString & content ) const;
 
     /**
      * Format an info message about not displayed changes

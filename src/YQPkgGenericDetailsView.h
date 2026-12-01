@@ -87,9 +87,11 @@ public:
     static QString htmlEscape( const QString & plainText );
 
     /**
-     * Return a string containing a HTML table with 'contents'.
+     * Return a string containing a HTML table with 'contents'
+     * and the CSS class name 'cssClassName'.
      **/
-    static QString table( const QString & contents );
+    static QString table( const QString & contents,
+                          const QString & cssClassName = QString() );
 
     /**
      * Return a string containing a HTML table row with 'contents'.

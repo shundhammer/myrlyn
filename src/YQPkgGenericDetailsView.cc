@@ -72,28 +72,41 @@ YQPkgGenericDetailsView::css() const
                        "\n"
                        "table.stats"
                        "{"
-                       "  text-align: center;"
+                       "  text-align:  center;"
                        "  font-weight: normal;"
-                       "  width: 100%;"
+                       "  width:       100%;"
                        ""
-                       "  border: 1px;"
+                       "  border:          1px;"
+                       "  border-spacing:  4px;"
                        "  border-collapse: collapse;"
-                       "  border-spacing: 4px;"
                        "} "
                        "\n"
                        "table.stats td"
                        "{"
-                       "  padding: 4px;"
                        "  text-align: left;"
-                       "  border: 1px; solid;"
+                       "  padding:    4px;"
+                       "  border:     1px; solid;"
                        "}"
                        "\n"
                        "table.stats td.hed"
                        "{"
-                       "  padding: 4px;"
-                       "  text-align: left;"
+                       "  text-align:    left;"
+                       "  font-weight:   bold;"
+                       "  padding:       4px;"
                        "  border-bottom: 2px; solid;"
-                       "  font-weight: bold;"
+                       "}"
+                       "\n"
+                       "table.changelog td.entry-header"
+                       "{"
+                       "  text-align:     left;"
+                       "  padding-top:    20px;"
+                       "  padding-bottom: 10px;"
+                       "}"
+                       "\n"
+                       "table.changelog td.entry-content"
+                       "{"
+                       "  text-align:   left;"
+                       "  padding-left: 120px;"
                        "}"
                        "\n"
                        "p.note"
@@ -220,11 +233,12 @@ YQPkgGenericDetailsView::htmlEscape( const QString & plainText )
 
 
 QString
-YQPkgGenericDetailsView::table( const QString & contents )
+YQPkgGenericDetailsView::table( const QString & contents,
+                                const QString & cssClassName )
 {
-    QString html = "<table";
-    html +=  " class=\"stats\"";
-    html += ">" + contents + "</table>";
+    QString html = "<table class='";
+    html +=  cssClassName.isEmpty() ? QString( "stats" ) : cssClassName;
+    html += "'>" + contents + "</table>";
 
     return html;
 }
