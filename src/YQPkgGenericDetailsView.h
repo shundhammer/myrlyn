@@ -73,7 +73,8 @@ public:
      * Return a uniform heading in HTML format for the specified selectable:
      * name and summary.
      **/
-    static QString htmlHeading( ZyppSel selectable );
+    static QString htmlHeading( ZyppSel       selectable,
+                                Qt::Alignment alignment = Qt::AlignHCenter );
 
     /**
      * Escape characters special to HTML in a (plain text) string, such as:
@@ -137,6 +138,18 @@ protected slots:
 
 
 protected:
+
+    /**
+     * Return the CSS (HTML Cascading Style Sheet) on this class hierarchy
+     * level.
+     *
+     * Note that this is intentionally not virtual since it's typically used in
+     * the constructor where virtual methods cannot yet be overridden.
+     **/
+    QString css() const;
+
+
+    // Data members
 
     QTabWidget * _parentTab;
     ZyppSel      _selectable;

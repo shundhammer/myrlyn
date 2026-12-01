@@ -34,6 +34,7 @@ YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
     : QTextBrowser( parent )
 {
     _selectable = 0;
+    document()->setDefaultStyleSheet( css() );
     setFrameStyle( QFrame::NoFrame );
     _parentTab  = dynamic_cast<QTabWidget *>( parent );
 
@@ -42,49 +43,65 @@ YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
         connect( _parentTab, SIGNAL( currentChanged( int ) ),
                  this,       SLOT  ( reloadTab     ( int ) ) );
     }
-
-    // DO NOT add anything like 'font-size: small' here; that makes the text
-    // unreadable for everybody over 40 years of age.
-
-    static QString css(
-        "table.stats"
-        "{ "
-        "  text-align: center;"
-        "  font-weight: normal;"
-        "  width: 100%;"
-        ""
-        "  border: 1px;"
-        "  border-collapse: collapse;"
-        "  border-spacing: 4px;"
-        "}"
-        ""
-        "table.stats td"
-        "{"
-        "  padding: 4px;"
-        "  text-align: left;"
-        "  border: 1px; solid;"
-        "}"
-        ""
-        "table.stats td.hed"
-        "{"
-        "  padding: 4px;"
-        "  text-align: left;"
-        "  border-bottom: 2px; solid;"
-        "  font-weight: bold;"
-        "} "
-        "p.note"
-        "{"
-        "  font-style: italic;"
-        "}" );
-
-    document()->addResource( QTextDocument::StyleSheetResource,
-                             QUrl( "format.css" ), css );
 }
 
 
 YQPkgGenericDetailsView::~YQPkgGenericDetailsView()
 {
     // NOP
+}
+
+
+QString
+YQPkgGenericDetailsView::css() const
+{
+    // DO NOT add anything like 'font-size: small' here; that makes the text
+    // unreadable for everybody over 40 years of age.
+
+    // NOTE: This is Qt RichText, not real HTML.
+    // It supports only a subset of HTMl, as described here:
+    //
+    //   https://doc.qt.io/qt-6/richtext-html-subset.html#block-attributes
+
+    static QString css(
+                       "table.pkg-heading td"
+                       "{"
+                       "  padding-top:     5px;"
+                       "  padding-bottom: 20px;"
+                       "}"
+                       "\n"
+                       "table.stats"
+                       "{"
+                       "  text-align: center;"
+                       "  font-weight: normal;"
+                       "  width: 100%;"
+                       ""
+                       "  border: 1px;"
+                       "  border-collapse: collapse;"
+                       "  border-spacing: 4px;"
+                       "} "
+                       "\n"
+                       "table.stats td"
+                       "{"
+                       "  padding: 4px;"
+                       "  text-align: left;"
+                       "  border: 1px; solid;"
+                       "}"
+                       "\n"
+                       "table.stats td.hed"
+                       "{"
+                       "  padding: 4px;"
+                       "  text-align: left;"
+                       "  border-bottom: 2px; solid;"
+                       "  font-weight: bold;"
+                       "}"
+                       "\n"
+                       "p.note"
+                       "{"
+                       "  font-style: italic;"
+                       "}" );
+
+    return css;
 }
 
 
@@ -147,7 +164,7 @@ YQPkgGenericDetailsView::htmlEnd()
 
 
 QString
-YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable )
+YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable, Qt::Alignment alignment )
 {
     if ( ! selectable )
         return "";
@@ -159,12 +176,24 @@ YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable )
 
     QString summary = fromUTF8( zyppObj->summary() );
 
-    QString html = "<table";
-    html +=  " class=\"stats\"";
+    QString align;
 
-    html += "><tr><td><b>"
-        + fromUTF8( zyppObj->name() )
-        + "</b>";
+    switch ( alignment )
+    {
+        case Qt::AlignLeft: align = "left";   break;
+        default:            align = "center"; break;
+    }
+
+
+    // Need to wrap the content into a table to work around known Qt RichText
+    // problems with padding and margins. Yes, this is crazy.
+
+    QString html = "<table class='pkg-heading'";
+    html += QString( " align='%1'" ).arg( align );
+    html += ">"; // close <table ...>
+    html += "<tr><td>";
+
+    html += "<b>" + fromUTF8( zyppObj->name() ) + "</b>";
 
     if ( ! summary.isEmpty() )
         html += " - " + summary;
