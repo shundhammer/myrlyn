@@ -141,6 +141,15 @@ protected slots:
 protected:
 
     /**
+     * Set a color palette like the QTextBrowser base class of the other
+     * detsils views (YQPkgDescriptionView, YQPkgTechnicalDetailsView etc.)
+     * for consistency: In a light theme, white background and black text,
+     * very much like an input widget. In a dark theme, there isn't much
+     * difference.
+     **/
+    void setQTextBrowserPalette();
+
+    /**
      * Show details for the specified package.
      **/
     void showDetails( ZyppSel selectable );

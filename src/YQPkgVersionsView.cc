@@ -84,6 +84,7 @@ YQPkgVersionsView::YQPkgVersionsView( QWidget * parent )
     _selectable          = 0;
     _isMixedMultiVersion = false;
     setFrameStyle( QFrame::NoFrame );
+    setQTextBrowserPalette();
 
     _parentTab = dynamic_cast<QTabWidget *>( parent );
 
@@ -98,6 +99,16 @@ YQPkgVersionsView::YQPkgVersionsView( QWidget * parent )
 YQPkgVersionsView::~YQPkgVersionsView()
 {
     // NOP
+}
+
+
+void
+YQPkgVersionsView::setQTextBrowserPalette()
+{
+    QPalette pal = palette();
+    pal.setColor( QPalette::Window,     pal.color( QPalette::Base ) );
+    pal.setColor( QPalette::WindowText, pal.color( QPalette::Text ) );
+    setPalette( pal );
 }
 
 
@@ -184,11 +195,27 @@ YQPkgVersionsView::addPkgNameHeading()
     if ( ! _selectable || ! _selectable->theObj() )
         return;
 
-    QString  pkgName      = fromUTF8( _selectable->theObj()->name().c_str() );
-    QLabel * pkgNameLabel = new QLabel( pkgName, this );
+    QHBoxLayout * hBox = new QHBoxLayout();
+    _outerVBox->addLayout( hBox );
+    hBox->setSpacing( 0 );
 
-    _outerVBox->addWidget( pkgNameLabel );
-    pkgNameLabel->setFont( MyrlynApp::headingFont() );
+    QString  pkgName      = fromUTF8( _selectable->theObj()->name().c_str() );
+    QString  pkgSummary   = fromUTF8( _selectable->theObj()->summary().c_str() );
+    QLabel * pkgNameLabel    = new QLabel( pkgName,    this );
+    QLabel * pkgSummaryLabel = new QLabel( " - " + pkgSummary, this );
+
+    int paddingLeft = 20; // see YQPkgGenericDetailsView::css() table.pkg-heading td
+    int leftMargin  = 0;
+    _outerVBox->getContentsMargins( &leftMargin, 0, 0, 0 );
+    int magicQTextBrowserLeftMargin = 5;
+    int spacing = paddingLeft - leftMargin + magicQTextBrowserLeftMargin;
+
+    hBox->addSpacing( spacing );
+    hBox->addWidget( pkgNameLabel );
+    hBox->addWidget( pkgSummaryLabel );
+    hBox->addStretch( 1 ); // stretchFactor
+
+    pkgNameLabel->setFont( MyrlynApp::boldFont() );
 }
 
 

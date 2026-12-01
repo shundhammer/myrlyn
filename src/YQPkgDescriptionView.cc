@@ -64,7 +64,7 @@ YQPkgDescriptionView::showDetails( ZyppSel selectable )
     }
 
     QString html = htmlStart();
-    html += htmlHeading( selectable );
+    html += htmlHeading( selectable, Qt::AlignLeft );
 
     QString description = fromUTF8( selectable->theObj()->description() );
 

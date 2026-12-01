@@ -53,7 +53,7 @@ YQPkgChangeLogView::showDetails( ZyppSel selectable )
     // logVerbose() << "Generating changelog..." << endl;
 
     QString html = htmlStart();
-    html += htmlHeading( selectable, Qt::AlignCenter );
+    html += htmlHeading( selectable, Qt::AlignLeft );
 
     ZyppPkg installed = tryCastToZyppPkg( selectable->installedObj() );
 

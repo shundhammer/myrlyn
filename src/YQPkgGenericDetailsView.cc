@@ -68,6 +68,7 @@ YQPkgGenericDetailsView::css() const
                        "{"
                        "  padding-top:     5px;"
                        "  padding-bottom: 20px;"
+                       "  padding-left:   20px;"
                        "}"
                        "\n"
                        "table.stats"
@@ -193,8 +194,22 @@ YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable, Qt::Alignment alignmen
 
     switch ( alignment )
     {
-        case Qt::AlignLeft: align = "left";   break;
-        default:            align = "center"; break;
+        case Qt::AlignLeft:
+            align = "left";
+            break;
+
+        case Qt::AlignCenter:
+        case Qt::AlignHCenter:
+            align = "center";
+            break;
+
+        case Qt::AlignRight:
+            align = "right";
+            break;
+
+        default:
+            align = "left";
+            break;
     }
 
 

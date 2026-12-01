@@ -74,7 +74,7 @@ public:
      * name and summary.
      **/
     static QString htmlHeading( ZyppSel       selectable,
-                                Qt::Alignment alignment = Qt::AlignHCenter );
+                                Qt::Alignment alignment = Qt::AlignLeft );
 
     /**
      * Escape characters special to HTML in a (plain text) string, such as:
