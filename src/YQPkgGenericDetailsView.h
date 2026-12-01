@@ -71,11 +71,9 @@ public:
 
     /**
      * Return a uniform heading in HTML format for the specified selectable:
-     *
-     * name and summary
-     * or name, version and summary, if 'showVersion' is 'true'
+     * name and summary.
      **/
-    static QString htmlHeading( ZyppSel selectable, bool showVersion = false );
+    static QString htmlHeading( ZyppSel selectable );
 
     /**
      * Escape characters special to HTML in a (plain text) string, such as:

@@ -45,9 +45,7 @@ YQPkgFileListView::showDetails( ZyppSel selectable )
         return;
     }
 
-    QString html = htmlHeading( selectable,
-                                false ); // showVersion
-
+    QString html = htmlHeading( selectable );
     ZyppPkg installed = tryCastToZyppPkg( selectable->installedObj() );
 
     if ( installed )

@@ -23,7 +23,7 @@
 #include "YQPkgChangeLogView.h"
 
 
-static const int MAX_ENTRIES = 512;
+static const int MaxChangeLogEntries = 512;
 
 
 YQPkgChangeLogView::YQPkgChangeLogView( QWidget * parent )
@@ -52,7 +52,7 @@ YQPkgChangeLogView::showDetails( ZyppSel selectable )
     // logVerbose() << "Generating changelog..." << endl;
 
     QString html = htmlStart();
-    html += htmlHeading( selectable, false );
+    html += htmlHeading( selectable );
 
     ZyppPkg installed = tryCastToZyppPkg( selectable->installedObj() );
 
@@ -60,7 +60,7 @@ YQPkgChangeLogView::showDetails( ZyppSel selectable )
     {
         html += changeLogTable( installed->changelog() );
 
-        int omittedCount = installed->changelog().size() - MAX_ENTRIES;
+        int omittedCount = installed->changelog().size() - MaxChangeLogEntries;
 
         if ( omittedCount > 0)
         {
@@ -100,7 +100,7 @@ QString YQPkgChangeLogView::changeLogTable( const zypp::Changelog & changeLog ) 
                      "<td valign='top'>" + changes + "</td>"
                      );
 
-        if ( ++count == MAX_ENTRIES )
+        if ( ++count == MaxChangeLogEntries )
             break;
     }
 
@@ -116,8 +116,6 @@ QString YQPkgChangeLogView::omittedEntries( int                 omittedCount,
     QString msg = _( "(%1 more; run \"%2\" to see the complete change log)" )
         .arg( omittedCount )
         .arg( rpmCmd );
-
-    msg = QString( "<i>" ) + msg + "</i>";
 
     return msg;
 }

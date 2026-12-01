@@ -147,7 +147,7 @@ YQPkgGenericDetailsView::htmlEnd()
 
 
 QString
-YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable, bool showVersion )
+YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable )
 {
     if ( ! selectable )
         return "";
@@ -165,9 +165,6 @@ YQPkgGenericDetailsView::htmlHeading( ZyppSel selectable, bool showVersion )
     html += "><tr><td><b>"
         + fromUTF8( zyppObj->name() )
         + "</b>";
-
-    if ( showVersion )
-        html += QString( "<b>-" ) + zyppObj->edition().asString().c_str() + "</b>";
 
     if ( ! summary.isEmpty() )
         html += " - " + summary;
