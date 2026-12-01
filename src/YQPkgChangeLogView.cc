@@ -87,16 +87,31 @@ QString YQPkgChangeLogView::changeLogTable( const zypp::Changelog & changeLog ) 
     QString html;
     int count = 0;
 
-    for ( zypp::Changelog::const_iterator it = changeLog.begin();
-	  it != changeLog.end();
-	  ++it )
+    for ( const zypp::ChangelogEntry & entry: changeLog )
     {
-	QString changes = htmlEscape( fromUTF8( (*it).text() ) );
+	QString changes = htmlEscape( fromUTF8( entry.text() ) );
 	changes.replace( "\n", "<br>"  );
 	changes.replace( " ", "&nbsp;" );
 
-	html += row( cell( (*it).date()   ) +   // cell() calls htmlEscape()!
-                     cell( (*it).author() ) +
+        // Change the insane ultra-unreadable US date format like
+        // "Thu 20 Mar 2025 01:00:00 PM CET" (WTF?!) into a human-readable
+        // format like ISO date (YYYY-mm-dd): "2025-03-20".
+        //
+        // I had to put up with those medieval US measurements for way too many
+        // decades. Enough.
+        //
+        // Also, who needs the time in a change log, and worse, with seconds?
+        // Who cares what timezone this was in?
+        // Who cares about the weekday?
+        // All this garbage just distracts from the content.
+        //
+        // -- HuHa 2026-12-01
+
+        string date = entry.date().form( "%F" ); // see 'man strftime'
+        // string date = entry.date().form( "%F  %H:%m %Z (UTC%z)" ); // see 'man strftime'
+
+	html += row( cell( date ) +   // cell() calls htmlEscape()!
+                     cell( entry.author() ) +
                      "<td valign='top'>" + changes + "</td>"
                      );
 
