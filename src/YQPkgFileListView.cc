@@ -21,6 +21,9 @@
 
 #define MAX_LINES 500
 
+using std::list;
+using std::string;
+
 
 YQPkgFileListView::YQPkgFileListView( QWidget * parent )
     : YQPkgGenericDetailsView( parent )
@@ -51,7 +54,7 @@ YQPkgFileListView::showDetails( ZyppSel selectable )
     if ( installed )
     {
         zypp::Package::FileList fileList( installed->filelist() );
-        std::list<string> stringList( fileList.begin(), fileList.end() );
+        list<string> stringList( fileList.begin(), fileList.end() );
 
         html += formatFileList( stringList );
     }
@@ -65,12 +68,12 @@ YQPkgFileListView::showDetails( ZyppSel selectable )
 
 
 
-QString YQPkgFileListView::formatFileList( const std::list<string> & fileList ) const
+QString YQPkgFileListView::formatFileList( const list<string> & fileList ) const
 {
     QString  html;
     unsigned lineCount = 0;
 
-    for ( std::list<string>::const_iterator it = fileList.begin();
+    for ( list<string>::const_iterator it = fileList.begin();
           it != fileList.end() && lineCount < MAX_LINES;
           ++it, ++lineCount )
     {
@@ -92,7 +95,6 @@ QString YQPkgFileListView::formatFileList( const std::list<string> & fileList ) 
     }
     else
     {
-        // %1 is the total number of files in a file list
         html += "<br>" + _( "%1 files total" ).arg( (unsigned long) fileList.size() );
     }
 
