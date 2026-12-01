@@ -35,12 +35,7 @@
 #include "YQPkgDescriptionView.h"
 
 #define DESKTOP_TRANSLATIONS    "desktop_translations"
-#define DESKTOP_FILE_DIR        "\\/share\\/applications\\/.*\\.desktop$"       // RegularExpression
-
-
-using std::list;
-using std::string;
-using namespace zypp;
+#define DESKTOP_FILE_DIR        "\\/share\\/applications\\/.*\\.desktop$" // RegularExpression
 
 
 
@@ -68,43 +63,38 @@ YQPkgDescriptionView::showDetails( ZyppSel selectable )
         return;
     }
 
-    QString html_text = htmlStart();
-
-    html_text += htmlHeading( selectable );
+    QString html = htmlStart();
+    html += htmlHeading( selectable );
 
     QString description = fromUTF8( selectable->theObj()->description() );
 
     if ( ! description.contains( "<!-- DT:Rich -->" ) )
         description = simpleHtmlParagraphs( description );
 
-    html_text += ( "<p>" + description + "</p>");
+    html += description;
 
     // if the object is a patch, show the problem references too
-    Patch::constPtr patch = asKind<Patch>( selectable->theObj() );
+    ZyppPatch patch = zypp::asKind<zypp::Patch>( selectable->theObj() );
 
     if ( patch )
     {
-        html_text += "<p>";
-        html_text += _("References:");
-        html_text += "</p>";
-        html_text +=  "<ul>";
+        html += "<p>";
+        html += _("References:");
+        html += "</p>";
+        html +=  "<ul>";
 
-        for ( Patch::ReferenceIterator it = patch->referencesBegin();
+        for ( zypp::Patch::ReferenceIterator it = patch->referencesBegin();
               it != patch->referencesEnd();
               ++it )
         {
-            html_text +=  QString( "<li>%1 (%2): %3</li>" )
+            html +=  QString( "<li>%1 (%2): %3</li>" )
                 .arg( it.id().c_str() )
                 .arg( it.type().c_str() )
                 .arg( it.title().c_str() );
         }
 
-        html_text += "</ul>";
+        html += "</ul>";
     }
-
-    // If it is a package, show the support information
-
-    Package::constPtr package = asKind<Package>( selectable->theObj() );
 
 
     // Show application names and icons from desktop files if available
@@ -115,11 +105,11 @@ YQPkgDescriptionView::showDetails( ZyppSel selectable )
     {
         zypp::Package::FileList fileList( installed->filelist() );
         std::list<std::string> tmp( fileList.begin(), fileList.end() );
-        html_text += applicationIconList( tmp );
+        html += applicationIconList( tmp );
     }
 
-    html_text += htmlEnd();
-    setHtml( html_text );
+    html += htmlEnd();
+    setHtml( html );
 }
 
 
@@ -127,11 +117,11 @@ YQPkgDescriptionView::showDetails( ZyppSel selectable )
 QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
 {
     bool foundAuthorsList = false;
-    QString html_text = "<p>";
+    QString html = "<p>";
 
     const QStringList lines = text.trimmed().split( '\n', Qt::KeepEmptyParts );
 
-    for ( const QString& lineText : lines )
+    for ( const QString & lineText : lines )
     {
         QString line = htmlEscape( lineText ).trimmed();
 
@@ -149,23 +139,23 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
         if ( foundAuthorsList )
         {
             if ( ! line.startsWith( "-----" ) && ! line.isEmpty() )
-                html_text += "<li>" + line + "</li>";
+                html += "<li>" + line + "</li>";
         }
         else
         {
             if ( line.isEmpty() )
-                html_text += "</p><p>";
+                html += "</p><p>";
             else
-                html_text += " " + line;
+                html += " " + line;
         }
     }
 
     if ( foundAuthorsList )
-        html_text += "</ul>";
+        html += "</ul>";
 
-    html_text += "</p>";
+    html += "</p>";
 
-    return html_text;
+    return html;
 }
 
 

@@ -48,41 +48,41 @@ YQPkgTechnicalDetailsView::showDetails( ZyppSel selectable )
         return;
     }
 
-    QString html_text = htmlStart();
+    QString html = htmlStart();
 
-    html_text += htmlHeading( selectable );
+    html += htmlHeading( selectable );
 
     ZyppPkg candidate = tryCastToZyppPkg( selectable->candidateObj() );
     ZyppPkg installed = tryCastToZyppPkg( selectable->installedObj() );
 
     if ( candidate && installed && candidate != installed )
     {
-        html_text += complexTable( selectable, installed, candidate );
+        html += complexTable( selectable, installed, candidate );
     }
     else
     {
         if ( candidate )
-            html_text += simpleTable( selectable, candidate );
+            html += simpleTable( selectable, candidate );
 
         if ( installed )
-            html_text += simpleTable( selectable, installed );
+            html += simpleTable( selectable, installed );
     }
 
-    html_text += htmlEnd();
+    html += htmlEnd();
 
-    setHtml( html_text );
+    setHtml( html );
 }
 
 
 QString
 YQPkgTechnicalDetailsView::authorsListCell( ZyppPkg pkg ) const
 {
-    const std::list<std::string> authors = pkg->authors();
+    const list<string> authors = pkg->authors();
 
     QString html = "<td align='top'>";
     QString line;
 
-    for ( const std::string & author: authors )
+    for ( const string & author: authors )
     {
         line = fromUTF8( author );
         line = htmlEscape( line );
@@ -150,7 +150,7 @@ YQPkgTechnicalDetailsView::simpleTable( ZyppSel selectable,
     if ( ! pkg->authors().empty() )
         html += row( hcell( _( "Authors:"       ) ) + authorsListCell( pkg                 ) );
 
-    html = "<br>" + table( html );
+    html = table( html );
 
     return html;
 }
@@ -195,7 +195,7 @@ YQPkgTechnicalDetailsView::complexTable( ZyppSel selectable,
     if ( ! ( p1->authors().empty() && p2->authors().empty() ) )
          html += row( hcell( _( "Authors:"      ) ) + authorsListCell( p1                 ) + authorsListCell( p2                 ) );
 
-    html = "<br>" + table( html );
+    html = table( html );
 
     return html;
 }
