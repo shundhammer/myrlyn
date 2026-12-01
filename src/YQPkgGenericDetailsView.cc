@@ -46,32 +46,36 @@ YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
     // DO NOT add anything like 'font-size: small' here; that makes the text
     // unreadable for everybody over 40 years of age.
 
-    QString css;
-    css = "table.stats"
-        "{text-align: center;"
-        "font-weight: normal;"
-        "width: 100%;"
+    static QString css(
+        "table.stats"
+        "{ "
+        "  text-align: center;"
+        "  font-weight: normal;"
+        "  width: 100%;"
         ""
-        "border: 1px;"
-        "border-collapse: collapse;"
-        "border-spacing: 4px;}"
+        "  border: 1px;"
+        "  border-collapse: collapse;"
+        "  border-spacing: 4px;"
+        "}"
         ""
         "table.stats td"
         "{"
-        "padding: 4px;"
-        "text-align: left;"
-        "border: 1px; solid;"
+        "  padding: 4px;"
+        "  text-align: left;"
+        "  border: 1px; solid;"
         "}"
         ""
         "table.stats td.hed"
         "{"
-        "padding: 4px;"
-        "text-align: left;"
-        "border-bottom: 2px; solid;"
-        "font-weight: bold;} "
+        "  padding: 4px;"
+        "  text-align: left;"
+        "  border-bottom: 2px; solid;"
+        "  font-weight: bold;"
+        "} "
         "p.note"
-        "{color: grey;"
-        "font-style: italic;}";
+        "{"
+        "  font-style: italic;"
+        "}" );
 
     document()->addResource( QTextDocument::StyleSheetResource,
                              QUrl( "format.css" ), css );
