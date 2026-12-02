@@ -15,12 +15,14 @@
 
 
 #include <QTabWidget>
+#include <QFile>
 
 #include <zypp/Edition.h>
 #include <zypp/PoolItem.h>
 #include <zypp/ResObject.h>
 #include <zypp/ui/Selectable.h>
 
+#include "Exception.h"
 #include "Logger.h"
 #include "utf8.h"
 #include "YQPkgGenericDetailsView.h"
@@ -34,7 +36,7 @@ YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
     : QTextBrowser( parent )
 {
     _selectable = 0;
-    document()->setDefaultStyleSheet( css() );
+    document()->setDefaultStyleSheet( cachedStyleSheet() );
     setFrameStyle( QFrame::NoFrame );
     _parentTab  = dynamic_cast<QTabWidget *>( parent );
 
@@ -53,69 +55,29 @@ YQPkgGenericDetailsView::~YQPkgGenericDetailsView()
 
 
 QString
-YQPkgGenericDetailsView::css() const
+YQPkgGenericDetailsView::cachedStyleSheet()
 {
-    // DO NOT add anything like 'font-size: small' here; that makes the text
-    // unreadable for everybody over 40 years of age.
+    static QString styleSheet = readStyleSheet( ":/css/details-views.css" );
 
-    // NOTE: This is Qt RichText, not real HTML.
-    // It supports only a subset of HTMl, as described here:
-    //
-    //   https://doc.qt.io/qt-6/richtext-html-subset.html#block-attributes
+    return styleSheet;
+}
 
-    static QString css(
-                       "table.pkg-heading td"
-                       "{"
-                       "  padding-top:     5px;"
-                       "  padding-bottom: 20px;"
-                       "  padding-left:   20px;"
-                       "}"
-                       "\n"
-                       "table.stats"
-                       "{"
-                       "  text-align:  center;"
-                       "  font-weight: normal;"
-                       "  width:       100%;"
-                       ""
-                       "  border:          1px;"
-                       "  border-spacing:  4px;"
-                       "  border-collapse: collapse;"
-                       "} "
-                       "\n"
-                       "table.stats td"
-                       "{"
-                       "  text-align: left;"
-                       "  padding:    4px;"
-                       "  border:     1px; solid;"
-                       "}"
-                       "\n"
-                       "table.stats td.hed"
-                       "{"
-                       "  text-align:    left;"
-                       "  font-weight:   bold;"
-                       "  padding:       4px;"
-                       "  border-bottom: 2px; solid;"
-                       "}"
-                       "\n"
-                       "table.changelog td.entry-header"
-                       "{"
-                       "  text-align:     left;"
-                       "  padding-top:    20px;"
-                       "  padding-bottom: 10px;"
-                       "}"
-                       "\n"
-                       "table.changelog td.entry-content"
-                       "{"
-                       "  text-align:   left;"
-                       "  padding-left: 120px;"
-                       "}"
-                       "\n"
-                       "p.note"
-                       "{"
-                       "  font-style: italic;"
-                       "}" );
 
-    return css;
+QString
+YQPkgGenericDetailsView::readStyleSheet( const QString & filename )
+{
+    QFile file( filename );
+
+    if ( ! file.open( QIODevice::ReadOnly | QIODevice::Text ) )
+    {
+        QString msg = QString( "Can't read style sheet %1" ).arg( filename );
+        THROW( FileException( filename, msg ) );
+    }
+
+    QTextStream stream( &file );
+    QString content = stream.readAll();
+
+    return content;
 }
 
 

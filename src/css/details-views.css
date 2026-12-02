@@ -1,0 +1,69 @@
+/*
+ * CSS style sheet for Myrlyn's details views below the package list.
+ *
+ * NOTE: This is Qt RichText, not real HTML.
+ * It supports only a subset of HTMl, as described here:
+ * 
+ *   https://doc.qt.io/qt-6/richtext-html-subset.html#block-attributes
+ *
+ * Some attributes like padding only take effect for table cells.
+ * This is a known limitation of Qt RichText.
+ *
+ * ------------------------------------------------------------------------
+ *
+ * DO NOT add anything like 'font-size: small' here! This makes the text
+ * unreadable for everybody over 40 years of age. It's also hugely
+ * disrespectful to ignore the user's preferences like his font settings like
+ * that.
+ */
+
+table.pkg-heading td
+{
+  padding-top:     5px;
+  padding-bottom: 20px;
+  padding-left:   20px;
+}
+
+table.stats
+{
+  text-align:  center;
+  font-weight: normal;
+  width:       100%;
+
+  border:          1px;
+  border-spacing:  4px;
+  border-collapse: collapse;
+} 
+
+table.stats td
+{
+  text-align: left;
+  padding:    4px;
+  border:     1px; solid;
+}
+
+table.stats td.hed
+{
+  text-align:    left;
+  font-weight:   bold;
+  padding:       4px;
+  border-bottom: 2px; solid;
+}
+
+table.changelog td.entry-header
+{
+  text-align:     left;
+  padding-top:    20px;
+  padding-bottom: 10px;
+}
+
+table.changelog td.entry-content
+{
+  text-align:   left;
+  padding-left: 120px;
+}
+
+p.note
+{
+  font-style: italic;
+}

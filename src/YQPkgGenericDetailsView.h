@@ -60,6 +60,12 @@ public:
     virtual QSize minimumSizeHint() const;
 
     /**
+     * Read a CSS style sheet from a file and return its content in a
+     * multi-line string.
+     **/
+    static QString readStyleSheet( const QString & filename );
+
+    /**
      * Start the html tag and set the CSS style
      */
     static QString htmlStart();
@@ -143,12 +149,10 @@ protected:
 
     /**
      * Return the CSS (HTML Cascading Style Sheet) on this class hierarchy
-     * level.
-     *
-     * Note that this is intentionally not virtual since it's typically used in
-     * the constructor where virtual methods cannot yet be overridden.
+     * level. The first call reads it from file; all subsequent calls return
+     * the cached content.
      **/
-    QString css() const;
+    QString cachedStyleSheet();
 
 
     // Data members
