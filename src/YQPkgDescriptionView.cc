@@ -153,14 +153,14 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
         if ( line.startsWith( "- " ) ||
              line.startsWith( "* " )    )
         {
-            if ( ! inUnorderedList )
+            if ( inUnorderedList )
             {
-                inUnorderedList = true;
-                html += "<ul>";
+                html += "</li>";
             }
             else
             {
-                html += "</li>";
+                inUnorderedList = true;
+                html += "<ul>";
             }
 
             line.removeFirst();
