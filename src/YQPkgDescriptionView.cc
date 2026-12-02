@@ -213,16 +213,12 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 QMap<QString, QString>
 YQPkgDescriptionView::readDesktopFile( const QString & fileName ) const
 {
-    QMap<QString, QString> desktopEntries;
-    QString name;
-
     QSettings desktopFile( fileName, QSettings::IniFormat );
     desktopFile.beginGroup( "Desktop Entry" );
-    desktopEntries[ "Icon" ] = desktopFile.value( "Icon" ).toString();
 
-    // Try to translate the name
+    // Try to get a translated name from the desktop file
 
-    name = desktopFile.value( QString( "Name[%1]" ).arg( _langWithCountry ) ).toString();
+    QString name = desktopFile.value( QString( "Name[%1]" ).arg( _langWithCountry ) ).toString();
 
     if ( name.isEmpty() )
         name = desktopFile.value( QString( "Name[%1]" ).arg( _lang ) ).toString() ;
@@ -230,8 +226,16 @@ YQPkgDescriptionView::readDesktopFile( const QString & fileName ) const
     if ( name.isEmpty() )
         name = desktopFile.value( QString( "Name" ) ).toString() ;
 
-    desktopEntries[ "Name" ] = name;
+    QString iconName = desktopFile.value( "Icon" ).toString();
     desktopFile.endGroup();
+
+    QMap<QString, QString> desktopEntries;
+
+    if ( ! name.isEmpty() && ! iconName.isEmpty() )
+    {
+        desktopEntries[ "Name" ] = name;
+        desktopEntries[ "Icon" ] = iconName;
+    }
 
     return desktopEntries;
 }
