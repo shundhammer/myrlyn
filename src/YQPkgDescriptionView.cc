@@ -115,7 +115,7 @@ YQPkgDescriptionView::showDetails( ZyppSel selectable )
 
 QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
 {
-    bool foundAuthorsList = false;
+    bool inUnorderedList = false;
     QString html = "<p>";
 
     const QStringList lines = text.trimmed().split( '\n', Qt::KeepEmptyParts );
@@ -124,33 +124,41 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
     {
         QString line = htmlEscape( lineText ).trimmed();
 
-        if ( line.startsWith("* ") || line.startsWith("- ") || line.startsWith("# ") )
+        if ( line.isEmpty() )
         {
-            line = "<li>" +  line + "</li>";
+            if ( inUnorderedList )
+            {
+                html += "</li></ul>";
+                inUnorderedList = false;
+            }
+            else
+            {
+                html += "</p><p>";
+            }
         }
 
-        if ( line.startsWith( "Authors:" ) )
+        if ( line.startsWith( "- " ) ||
+             line.startsWith( "* " )    )
         {
-            line = "<p><b>" + line + "</b><ul>";
-            foundAuthorsList = true;
-        }
+            if ( ! inUnorderedList )
+            {
+                inUnorderedList = true;
+                html += "<ul>";
+            }
+            else
+            {
+                html += "</li>";
+            }
 
-        if ( foundAuthorsList )
-        {
-            if ( ! line.startsWith( "-----" ) && ! line.isEmpty() )
-                html += "<li>" + line + "</li>";
+            line.removeFirst();
+            html += "<li>" + line;
         }
         else
         {
-            if ( line.isEmpty() )
-                html += "</p><p>";
-            else
-                html += " " + line;
+            html += line;
         }
-    }
 
-    if ( foundAuthorsList )
-        html += "</ul>";
+    }
 
     html += "</p>";
 
@@ -169,8 +177,6 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
     if ( desktopFiles.isEmpty() )
         return QString();
 
-    // headline for a list of application icons that belong to a selected package
-
     for ( int i = 0; i < desktopFiles.size(); ++i )
     {
         desktopEntries = readDesktopFile( desktopFiles[ i ] );
@@ -179,10 +185,10 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 
         if ( ! icon.isNull() )
         {
-            QPixmap pixmap = icon.pixmap(32);
+            QPixmap    pixmap = icon.pixmap( 32 );
             QByteArray byteArray;
-            QBuffer buffer(&byteArray);
-            pixmap.save(&buffer, "PNG");
+            QBuffer    buffer( &byteArray );
+            pixmap.save( &buffer, "PNG" );
 
             html += "<tr><td valign='middle' align='center'>";
             html += QString( "<td><img src=\"data:image/png;base64," ) + byteArray.toBase64() + QString( "\">" );
@@ -194,7 +200,7 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 
     if ( ! html.isEmpty() )
     {
-        html =  _("This package contains: ")
+        html =  "<i>" +_( "This package contains: " ) + "</i>"
              + "<table border='0'>"
              + html
              + "</table>";
