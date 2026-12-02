@@ -19,6 +19,7 @@
 
 
 #include <QUrl>
+#include <QIcon>
 
 #include "YQZypp.h"
 #include "YQPkgGenericDetailsView.h"
@@ -64,34 +65,24 @@ protected:
     QString simpleHtmlParagraphs( QString text );
 
     /**
-     * Return html text that contains a list of application icons.
+     * Return HTML code that contains a list of application icons.
      **/
     QString applicationIconList( const list<string> & fileList ) const;
 
     /**
-     * Find absolute file name (incl. path) for a icon.
+     * Return HTML code with a base64-encoded icon in an <img> tag.
      **/
-    QString findDesktopIcon ( const QString& iconName ) const;
+    QString base64EncodeIcon( const QIcon & icon ) const;
 
     /**
-     * Extract name, icon and exec attributes from a desktop file.
+     * Find the absolute file name (with path) for an application icon.
      **/
-    QMap<QString, QString> readDesktopFile( const QString & fileName ) const;
+    QString findDesktopIcon ( const QString & iconName ) const;
 
     /**
      * Search for all desktop files in a file list.
      **/
     QStringList findDesktopFiles( const list<string> & fileList ) const;
-
-    /**
-     * Initialize the language code (lang).
-     **/
-    void initLang();
-
-private:
-
-    QString _langWithCountry;
-    QString _lang;
 };
 
 

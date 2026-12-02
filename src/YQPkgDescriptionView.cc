@@ -37,6 +37,19 @@
 #define DESKTOP_TRANSLATIONS    "desktop_translations"
 
 
+struct DesktopEntry
+{
+    QString name;
+    QString iconName;
+
+    bool ok() const { return ! name.isEmpty() && ! iconName.isEmpty(); }
+};
+
+static void         initLang();
+static DesktopEntry readDesktopFile( const QString & fileName );
+static QString      getVal( const QSettings & settings, const QString & key );
+
+
 
 YQPkgDescriptionView::YQPkgDescriptionView( QWidget * parent )
     : YQPkgGenericDetailsView( parent )
@@ -169,9 +182,7 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
 QString
 YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 {
-    QString html = "";
-    QMap<QString, QString> desktopEntries;
-
+    QString html;
     QStringList desktopFiles = findDesktopFiles( fileList );
 
     if ( desktopFiles.isEmpty() )
@@ -179,28 +190,30 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 
     for ( int i = 0; i < desktopFiles.size(); ++i )
     {
-        desktopEntries = readDesktopFile( desktopFiles[ i ] );
+        DesktopEntry desktopEntry = readDesktopFile( desktopFiles[ i ] );
 
-        QIcon icon = QY2IconLoader::loadIcon( desktopEntries[ "Icon" ] );
+        if ( ! desktopEntry.ok() )
+            continue;
 
-        if ( ! icon.isNull() )
-        {
-            QPixmap    pixmap = icon.pixmap( 32 );
-            QByteArray byteArray;
-            QBuffer    buffer( &byteArray );
-            pixmap.save( &buffer, "PNG" );
+        QIcon icon = QY2IconLoader::loadIcon( desktopEntry.iconName );
 
-            html += "<tr><td valign='middle' align='center'>";
-            html += QString( "<td><img src=\"data:image/png;base64," ) + byteArray.toBase64() + QString( "\">" );
-            html += "</td><td valign='middle' align='left'>";
-            html += "<b>" + desktopEntries[ "Name" ] + "</b>";
-            html += "</td></tr>";
-        }
+        if ( icon.isNull() )
+            continue;
+
+        html += "<tr>";
+        html += "<td valign='middle' align='center'>";
+        html += base64EncodeIcon( icon );
+        html += "</td>";
+
+        html += "<td valign='middle' align='left'>";
+        html += "<b>" + desktopEntry.name + "</b>";
+        html += "</td>";
+        html += "</tr>";
     }
 
     if ( ! html.isEmpty() )
     {
-        html =  "<i>" +_( "This package contains: " ) + "</i>"
+        html =  "<i>" +_( "This package contains: " ) + "</i><br>"
              + "<table border='0'>"
              + html
              + "</table>";
@@ -210,34 +223,19 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 }
 
 
-QMap<QString, QString>
-YQPkgDescriptionView::readDesktopFile( const QString & fileName ) const
+QString
+YQPkgDescriptionView::base64EncodeIcon( const QIcon & icon ) const
 {
-    QSettings desktopFile( fileName, QSettings::IniFormat );
-    desktopFile.beginGroup( "Desktop Entry" );
+    QPixmap    pixmap = icon.pixmap( 32 );
+    QByteArray byteArray;
+    QBuffer    buffer( &byteArray );
+    pixmap.save( &buffer, "PNG" );
 
-    // Try to get a translated name from the desktop file
+    QString html = "<img src=\"data:image/png;base64,";
+    html += byteArray.toBase64();
+    html += "\">";
 
-    QString name = desktopFile.value( QString( "Name[%1]" ).arg( _langWithCountry ) ).toString();
-
-    if ( name.isEmpty() )
-        name = desktopFile.value( QString( "Name[%1]" ).arg( _lang ) ).toString() ;
-
-    if ( name.isEmpty() )
-        name = desktopFile.value( QString( "Name" ) ).toString() ;
-
-    QString iconName = desktopFile.value( "Icon" ).toString();
-    desktopFile.endGroup();
-
-    QMap<QString, QString> desktopEntries;
-
-    if ( ! name.isEmpty() && ! iconName.isEmpty() )
-    {
-        desktopEntries[ "Name" ] = name;
-        desktopEntries[ "Icon" ] = iconName;
-    }
-
-    return desktopEntries;
+    return html;
 }
 
 
@@ -266,18 +264,59 @@ YQPkgDescriptionView::findDesktopFiles( const list<string> & fileList ) const
 }
 
 
-void YQPkgDescriptionView::initLang()
+
+static QString langWithCountry;
+static QString lang;
+
+
+void initLang()
 {
-    const char *lang_cstr = getenv( "LANG" );
+    langWithCountry = QString::fromUtf8( qgetenv( "LANG" ) );
 
-    if ( lang_cstr )
+    if ( langWithCountry.isEmpty() )
     {
-        _langWithCountry = lang_cstr;
-
-         // remove .utf8 / @euro etc.
-        _langWithCountry.replace( QRegularExpression( "[@\\.].*$" ), "" );
-
-        _lang = _langWithCountry;
-        _lang.replace( QRegularExpression( "_.*$" ), "" ); // remove _DE etc.
+        lang = "";
+        return;
     }
+
+    // remove .utf8 / @euro etc.
+    langWithCountry.replace( QRegularExpression( "[@\\.].*$" ), "" );
+
+    lang = langWithCountry;
+    lang.replace( QRegularExpression( "_.*$" ), "" ); // remove _DE etc.
+}
+
+
+DesktopEntry
+readDesktopFile( const QString & fileName )
+{
+    QSettings desktopFile( fileName, QSettings::IniFormat );
+    desktopFile.beginGroup( "Desktop Entry" );
+
+    // Try to get a translated name from the desktop file
+
+    QString key  = QString( "Name[%1]" ).arg( langWithCountry );
+    QString name = getVal( desktopFile, key );
+
+    if ( name.isEmpty() )
+    {
+        key  = QString( "Name[%1]" ).arg( lang );
+        name = getVal( desktopFile, key );
+    }
+
+    if ( name.isEmpty() )
+        name = getVal( desktopFile, "Name" );
+
+    DesktopEntry result;
+    result.name     = name;
+    result.iconName = getVal( desktopFile, "Icon" );
+
+    return result;
+}
+
+
+QString
+getVal( const QSettings & settings, const QString & key )
+{
+    return settings.value( key ).toString();
 }
