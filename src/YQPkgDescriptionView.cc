@@ -35,7 +35,6 @@
 #include "YQPkgDescriptionView.h"
 
 #define DESKTOP_TRANSLATIONS    "desktop_translations"
-#define DESKTOP_FILE_DIR        "\\/share\\/applications\\/.*\\.desktop$" // RegularExpression
 
 
 
@@ -159,35 +158,6 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
 }
 
 
-#if 0
-// FIXME: Check if 'pkg:' URLs are still a thing in any SUSE distro.
-// Probably not.
-
-void
-YQPkgDescriptionView::showLink( const QUrl & url )
-{
-    if ( url.scheme() == "pkg" )
-    {
-        QString pkgName = url.authority();
-        logInfo() << "Hyperlinking to package \"" << pkgName << "\"" << endl;
-        YQPkgDescriptionDialog::showDescriptionDialog( pkgName );
-    }
-    else
-    {
-        logError() << "Protocol not supported - can't follow hyperlink \""
-                   << url.toString() << "\"" << endl;
-    }
-}
-
-
-void
-YQPkgDescriptionView::setSource( const QUrl & url )
-{
-    showLink( url );
-}
-#endif
-
-
 QString
 YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 {
@@ -196,16 +166,16 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 
     QStringList desktopFiles = findDesktopFiles( fileList );
 
-    if ( desktopFiles.size() == 0 )
+    if ( desktopFiles.isEmpty() )
         return QString();
 
     // headline for a list of application icons that belong to a selected package
 
     for ( int i = 0; i < desktopFiles.size(); ++i )
     {
-        desktopEntries = readDesktopFile( desktopFiles[i] );
+        desktopEntries = readDesktopFile( desktopFiles[ i ] );
 
-        QIcon icon = QY2IconLoader::loadIcon( desktopEntries["Icon"] );
+        QIcon icon = QY2IconLoader::loadIcon( desktopEntries[ "Icon" ] );
 
         if ( ! icon.isNull() )
         {
@@ -215,7 +185,7 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
             pixmap.save(&buffer, "PNG");
 
             html += "<tr><td valign='middle' align='center'>";
-            html += QString("<td><img src=\"data:image/png;base64,") + byteArray.toBase64() + QString( "\">" );
+            html += QString( "<td><img src=\"data:image/png;base64," ) + byteArray.toBase64() + QString( "\">" );
             html += "</td><td valign='middle' align='left'>";
             html += "<b>" + desktopEntries[ "Name" ] + "</b>";
             html += "</td></tr>";
@@ -240,34 +210,22 @@ YQPkgDescriptionView::readDesktopFile( const QString & fileName ) const
     QMap<QString, QString> desktopEntries;
     QString name;
 
-    QSettings file( fileName, QSettings::IniFormat );
-    file.beginGroup( "Desktop Entry" );
-    desktopEntries["Icon"] = file.value( "Icon" ).toString();
-    desktopEntries["Exec"] = file.value( "Exec" ).toString();
+    QSettings desktopFile( fileName, QSettings::IniFormat );
+    desktopFile.beginGroup( "Desktop Entry" );
+    desktopEntries[ "Icon" ] = desktopFile.value( "Icon" ).toString();
 
-    // translate Name
-    name = file.value( QString( "Name[%1]" ).arg( _langWithCountry ) ).toString();
+    // Try to translate the name
 
-    if ( name.isEmpty() )
-        name= file.value( QString( "Name[%1]" ).arg( _lang ) ).toString() ;
+    name = desktopFile.value( QString( "Name[%1]" ).arg( _langWithCountry ) ).toString();
 
     if ( name.isEmpty() )
-    {
-        QFileInfo fileInfo (fileName);
-        QString msgid = QString( "Name(%1)" ).arg( fileInfo.fileName() );
-        msgid += ": ";
-        msgid += file.value( QString( "Name" )).toString();
-        name = QString::fromUtf8( dgettext( DESKTOP_TRANSLATIONS, msgid.toLatin1() ) );
+        name = desktopFile.value( QString( "Name[%1]" ).arg( _lang ) ).toString() ;
 
-        if ( name == msgid )
-            name = "";
-    }
     if ( name.isEmpty() )
-        name= file.value( QString( "Name" ) ).toString() ;
+        name = desktopFile.value( QString( "Name" ) ).toString() ;
 
     desktopEntries[ "Name" ] = name;
-
-    file.endGroup();
+    desktopFile.endGroup();
 
     return desktopEntries;
 }
@@ -278,14 +236,20 @@ YQPkgDescriptionView::findDesktopFiles( const list<string> & fileList ) const
 {
     QStringList desktopFiles;
 
-    for ( list<string>::const_iterator it = fileList.begin();
-            it != fileList.end();
-          ++it )
+    for ( string filename_str: fileList )
     {
-        QString line = fromUTF8( *it );
+        QString filename = fromUTF8( filename_str );
 
-        if ( line.contains( QRegularExpression( DESKTOP_FILE_DIR ) ) )
-            desktopFiles << line;
+        if ( filename.endsWith( ".desktop" ) &&
+             filename.startsWith( "/usr/share/applications" ) )
+
+            // No need to check other paths: They are templates, autostart
+            // entries, or other things that won't appear in the desktop
+            // environment menu, or not installed by a package (like the user's
+            // personal .desktop files in the home directory).
+        {
+            desktopFiles << filename;
+        }
     }
 
     return desktopFiles;
