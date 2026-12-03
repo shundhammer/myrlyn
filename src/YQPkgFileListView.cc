@@ -14,6 +14,8 @@
  */
 
 
+#include <QSettings>
+
 #include "Logger.h"
 #include "SysUtil.h"
 #include "YQi18n.h"
@@ -30,7 +32,10 @@ using zypp::ByteCount;
 
 YQPkgFileListView::YQPkgFileListView( QWidget * parent )
     : YQPkgGenericDetailsView( parent )
+    , _enableOpenInQDirStat( true )
 {
+    readSettings();
+
     connect( this, SIGNAL( anchorClicked( QUrl ) ),
              this, SLOT  ( linkClicked  ( QUrl ) ) );
 }
@@ -38,7 +43,7 @@ YQPkgFileListView::YQPkgFileListView( QWidget * parent )
 
 YQPkgFileListView::~YQPkgFileListView()
 {
-    // NOP
+    writeSettings();
 }
 
 
@@ -61,8 +66,12 @@ YQPkgFileListView::showDetails( ZyppSel selectable )
         zypp::Package::FileList fileList( installed->filelist() );
         list<string> stringList( fileList.begin(), fileList.end() );
 
-        if ( SysUtil::canOpenInQDirStat() && ! isTrivialPackage( installed ) )
+        if ( _enableOpenInQDirStat          &&
+             SysUtil::canOpenInQDirStat()   &&
+             ! isTrivialPackage( installed )   )
+        {
             html += qdirstatLink( installed );
+        }
 
         html += formatFileList( stringList );
     }
@@ -165,11 +174,33 @@ YQPkgFileListView::qdirstatLink( ZyppPkg pkg ) const
 {
     QString linkTarget = QString( "qdirstat:%1" ).arg( fromUTF8( pkg->name() ) );
 
-    QString html = "<p align='center'>";
+    QString html = "<p align='left'>";
     html += QString( "<a href='%1'>" ).arg( linkTarget );
     html += _( "Open package in QDirStat" );
     html += "</<a>";
     html += "</p>";
 
     return html;
+}
+
+
+void YQPkgFileListView::readSettings()
+{
+    QSettings settings;
+    settings.beginGroup( "FileListView" );
+    _enableOpenInQDirStat = settings.value( "enableOpenInQDirStat", true ).toBool();
+    settings.endGroup();
+
+    if ( ! _enableOpenInQDirStat )
+        logInfo() << "Opening a package's file list in QDirStat "
+                  << "is disabled in the configuration file" << endl;
+}
+
+
+void YQPkgFileListView::writeSettings()
+{
+    QSettings settings;
+    settings.beginGroup( "FileListView" );
+    settings.setValue( "enableOpenInQDirStat", _enableOpenInQDirStat );
+    settings.endGroup();
 }

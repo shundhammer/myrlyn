@@ -76,6 +76,14 @@ protected:
      * Return HTML code with a QDirStat hyperlink.
      **/
     QString qdirstatLink( ZyppPkg pkg ) const;
+
+    void readSettings();
+    void writeSettings();
+
+
+    // Data members
+
+    bool _enableOpenInQDirStat;
 };
 
 
