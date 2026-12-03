@@ -37,6 +37,7 @@ YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
 {
     _selectable = 0;
     document()->setDefaultStyleSheet( cachedStyleSheet() );
+    setOpenLinks( false ); // Don't clear document when a link is clicked
     setFrameStyle( QFrame::NoFrame );
     _parentTab  = dynamic_cast<QTabWidget *>( parent );
 

@@ -50,12 +50,32 @@ public:
      **/
     virtual void showDetails( ZyppSel selectable ) override;
 
+
+protected slots:
+
+    /**
+     * User clicked on a hyperlink in the HTML content.
+     **/
+    void linkClicked( const QUrl & target );
+
+
 protected:
 
     /**
      * Format a file list in HTML
      **/
     QString formatFileList( const std::list<string> & fileList ) const;
+
+    /**
+     * Return 'true' if 'pkg' is a trivial package that doesn't make sense to
+     * open in QDirStat; either very few files, or a very tiny size.
+     **/
+    bool isTrivialPackage( ZyppPkg pkg ) const;
+
+    /**
+     * Return HTML code with a QDirStat hyperlink.
+     **/
+    QString qdirstatLink( ZyppPkg pkg ) const;
 };
 
 
