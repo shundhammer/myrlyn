@@ -16,15 +16,43 @@
 
 #include <grp.h>        // setgroups()
 #include <unistd.h>     // access(), getuid(), geteduid()
+
 #include <QProcess>
+#include <QSet>
 
 #include "Logger.h"
 #include "SysUtil.h"
 
-#define OPEN_CMD "/usr/bin/xdg-open"
+
+#define XDG_OPEN_CMD   "/usr/bin/xdg-open"
+#define XDG_OPEN_PKG   "xdg-utils"
+
+#define QDIRSTAT_CMD   "/usr/bin/qdirstat"
+#define QDIRSTAT_PKG   "qdirstat"
+
 
 
 void SysUtil::openInBrowser( const QString & url )
+{
+    runUnprivileged( XDG_OPEN_CMD, url );
+}
+
+
+void SysUtil::openInQDirStat( const QString & url )
+{
+    runUnprivileged( QDIRSTAT_CMD, url );
+}
+
+
+void SysUtil::runUnprivileged( const QString & command,
+                               const QString & arg     )
+{
+    runUnprivileged( command, QStringList() << arg );
+}
+
+
+void SysUtil::runUnprivileged( const QString     & command,
+                               const QStringList & argList )
 {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     QProcess process;
@@ -33,24 +61,42 @@ void SysUtil::openInBrowser( const QString & url )
     {
         if ( ! dropPrivileges( &process, &env ) )
         {
-            logError() << "Can't drop privileges to open URL " << url << endl;
+            logError() << "Can't drop privileges to run '" << command
+                       << " " << argList.join( " " ) << "'"
+                       << endl;
             return;
         }
     }
 
-    process.setProgram( OPEN_CMD );
-    process.setArguments( QStringList() << url );
+    process.setProgram( command );
+    process.setArguments( argList );
     process.setProcessEnvironment( env );
     process.setStandardOutputFile( QProcess::nullDevice() );
 
-    logDebug() << "Opening URL " << url << endl;
+    logDebug() << "Running unprivileged: '" << command
+               << " " << argList.join( " " ) << "'"
+               << endl;
+
     process.startDetached();
 }
 
 
 bool SysUtil::canOpenInBrowser()
 {
-    if ( ! haveXdgOpenCommand() )
+    return canRunUnprivileged( XDG_OPEN_CMD, XDG_OPEN_PKG );
+}
+
+
+bool SysUtil::canOpenInQDirStat()
+{
+    return canRunUnprivileged( QDIRSTAT_CMD, QDIRSTAT_PKG );
+}
+
+
+bool SysUtil::canRunUnprivileged( const QString & command,
+                                  const QString & packageHint )
+{
+    if ( ! haveCommand( command, packageHint ) )
         return false;
 
     if ( ! runningAsRoot() )
@@ -64,7 +110,7 @@ bool SysUtil::canDropPrivileges()
 {
     // Only 'sudo' (and implicitly 'myrlyn-sudo') sets environment variables
     // to restore a normal user's session so we can actually run non-privileged
-    // commands in a graphical sessions; see dropPrivileges().
+    // commands in a graphical session; see dropPrivileges().
     //
     // Others like 'kdesu', 'gnomesu', 'xdg-su' don't.
 
@@ -104,7 +150,7 @@ bool SysUtil::dropPrivileges( QProcess *            process,
     logDebug() << "Dropping root privileges down to UID "
                << sudoUid << " and GID " << sudoGid << endl;
 
-    process->setChildProcessModifier( [ sudoUid, sudoGid ]
+    process->setChildProcessModifier( [ sudoUid, sudoGid ] // local vars imported into lambda
         {
             // Get rid of group 0 (root) first
             setgid( sudoGid );
@@ -122,25 +168,38 @@ bool SysUtil::dropPrivileges( QProcess *            process,
 }
 
 
-bool SysUtil::haveXdgOpenCommand()
+bool SysUtil::haveCommand( const QString & command,
+                           const QString & packageHint )
 {
-    static bool reported = false;
-    bool result = haveCommand( OPEN_CMD );
+    if (  haveCommand( command ) )
+        return true;
 
-    if ( ! result && ! reported )
+    if ( ! commandNotFoundReported( command ) )
     {
-        logWarning() << "Command not found: " << OPEN_CMD << endl;
-        logWarning() << "Install package 'xdg-utils'." << endl;
-        reported = true;
+        logWarning() << "Command not found: " << command << endl;
+
+        if ( ! packageHint.isEmpty() )
+            logWarning() << "Install package '" << packageHint << "'." << endl;
     }
 
-    return result;
+    return false;
 }
 
 
 bool SysUtil::haveCommand( const QString & command )
 {
     return access( command.toUtf8(), X_OK ) == 0;
+}
+
+
+bool SysUtil::commandNotFoundReported( const QString & command )
+{
+    static QSet<QString> reported;
+
+    bool result = reported.contains( command );
+    reported.insert( command );
+
+    return result;
 }
 
 

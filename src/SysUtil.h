@@ -39,6 +39,14 @@ namespace SysUtil
     void openInBrowser( const QString & url );
 
     /**
+     * Open a package or a directory tree in QDirStat.
+     *
+     * If running as root, this drops privileges first.
+     * If that is not possible, this call will fail.
+     **/
+    void openInQDirStat( const QString & url );
+
+    /**
      * Check if an URL can safely be opened in the user's standard web browser:
      * Either if we are not running as root anyway, or if we are running as
      * root, but from a 'sudo' session so privileges can be dropped and the
@@ -46,6 +54,39 @@ namespace SysUtil
      * variables like SUDO_USER to be set.
      **/
     bool canOpenInBrowser();
+
+    /**
+     * Check if a package or a directory tree can safely be opened in QDirStat,
+     * similar to canOpenInBrowser: Non-root or privileges can be dropped.
+     **/
+    bool canOpenInQDirStat();
+
+    /**
+     * Check if a 'command' or from package 'packageHint' (optional) can be run
+     * without root privileges: Running as non-root anyway, or privileges can
+     * be dropped.
+     **/
+    bool canRunUnprivileged( const QString & command,
+                             const QString & packageHint = QString() );
+
+    /**
+     * Run a command with one argument without root privileges.
+     *
+     * If root privileges can't be dropped, this will fail with an error in the
+     * log.
+     **/
+    void runUnprivileged( const QString & command,
+                          const QString & arg     );
+
+    /**
+     * Run a command with an argument list (which may be empty) without root
+     * privileges.
+     *
+     * If root privileges can't be dropped, this will fail with an error in the
+     * log.
+     **/
+    void runUnprivileged( const QString     & command,
+                          const QStringList & argList );
 
     /**
      * Drop root privileges to the normal user in environment variables
@@ -67,15 +108,27 @@ namespace SysUtil
     bool canDropPrivileges();
 
     /**
-     * Return 'true' if the 'xdg-open' command is available and executable.
+     * Return 'true' if 'command' is available and executable.
+     *
+     * If it isn't, report this in the log once, with 'packageHint' (if
+     * non-empty) advising the user what package to install.
      **/
-    bool haveXdgOpenCommand();
-
+    bool haveCommand( const QString & command,
+                      const QString & packageHint );
 
     /**
      * Return 'true' if the specified command is available and executable.
      **/
     bool haveCommand( const QString & command );
+
+    /**
+     * Return 'true' if a missing command 'command' was already reported, and
+     * mark this missing command as already reported.
+     *
+     * This is intended to limit complaints about a missing command to only
+     * once per program run.
+     **/
+    bool commandNotFoundReported( const QString & command );
 
     /**
      * Check if this program runs with root privileges, i.e. with effective
