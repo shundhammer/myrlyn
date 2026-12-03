@@ -39,6 +39,7 @@ set( SOURCES
   RepoGpgKeyImportDialog.cc
   RepoTable.cc
   SearchFilter.cc
+  SimpleDesktopParser.cc
   SummaryPage.cc
   SysUtil.cc
   WindowSettings.cc

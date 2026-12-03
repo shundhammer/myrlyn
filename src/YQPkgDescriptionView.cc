@@ -37,24 +37,11 @@
 #define DESKTOP_TRANSLATIONS    "desktop_translations"
 
 
-struct DesktopEntry
-{
-    QString name;
-    QString iconName;
-
-    bool ok() const { return ! name.isEmpty() && ! iconName.isEmpty(); }
-};
-
-static void         initLang();
-static DesktopEntry readDesktopFile( const QString & fileName );
-static QString      getVal( const QSettings & settings, const QString & key );
-
-
 
 YQPkgDescriptionView::YQPkgDescriptionView( QWidget * parent )
     : YQPkgGenericDetailsView( parent )
 {
-    initLang();
+
 }
 
 
@@ -180,7 +167,7 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
 
 
 QString
-YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
+YQPkgDescriptionView::applicationIconList( const list<string> & fileList )
 {
     QString html;
     QStringList desktopFiles = findDesktopFiles( fileList );
@@ -190,12 +177,12 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
 
     for ( int i = 0; i < desktopFiles.size(); ++i )
     {
-        DesktopEntry desktopEntry = readDesktopFile( desktopFiles[ i ] );
+        _desktopParser.parse( desktopFiles[ i ] );
 
-        if ( ! desktopEntry.ok() )
+        if ( ! _desktopParser.ok() )
             continue;
 
-        QIcon icon = QY2IconLoader::loadIcon( desktopEntry.iconName );
+        QIcon icon = QY2IconLoader::loadIcon( _desktopParser.iconName() );
 
         if ( icon.isNull() )
             continue;
@@ -206,7 +193,7 @@ YQPkgDescriptionView::applicationIconList( const list<string> & fileList ) const
         html += "</td>";
 
         html += "<td valign='middle' align='left'>";
-        html += "<b>" + desktopEntry.name + "</b>";
+        html += "<b>" + _desktopParser.name() + "</b>";
         html += "</td>";
         html += "</tr>";
     }
@@ -261,62 +248,4 @@ YQPkgDescriptionView::findDesktopFiles( const list<string> & fileList ) const
     }
 
     return desktopFiles;
-}
-
-
-
-static QString langWithCountry;
-static QString lang;
-
-
-void initLang()
-{
-    langWithCountry = QString::fromUtf8( qgetenv( "LANG" ) );
-
-    if ( langWithCountry.isEmpty() )
-    {
-        lang = "";
-        return;
-    }
-
-    // remove .utf8 / @euro etc.
-    langWithCountry.replace( QRegularExpression( "[@\\.].*$" ), "" );
-
-    lang = langWithCountry;
-    lang.replace( QRegularExpression( "_.*$" ), "" ); // remove _DE etc.
-}
-
-
-DesktopEntry
-readDesktopFile( const QString & fileName )
-{
-    QSettings desktopFile( fileName, QSettings::IniFormat );
-    desktopFile.beginGroup( "Desktop Entry" );
-
-    // Try to get a translated name from the desktop file
-
-    QString key  = QString( "Name[%1]" ).arg( langWithCountry );
-    QString name = getVal( desktopFile, key );
-
-    if ( name.isEmpty() )
-    {
-        key  = QString( "Name[%1]" ).arg( lang );
-        name = getVal( desktopFile, key );
-    }
-
-    if ( name.isEmpty() )
-        name = getVal( desktopFile, "Name" );
-
-    DesktopEntry result;
-    result.name     = name;
-    result.iconName = getVal( desktopFile, "Icon" );
-
-    return result;
-}
-
-
-QString
-getVal( const QSettings & settings, const QString & key )
-{
-    return settings.value( key ).toString();
 }

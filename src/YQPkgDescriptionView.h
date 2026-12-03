@@ -21,6 +21,7 @@
 #include <QUrl>
 #include <QIcon>
 
+#include "SimpleDesktopParser.h"
 #include "YQZypp.h"
 #include "YQPkgGenericDetailsView.h"
 
@@ -67,7 +68,7 @@ protected:
     /**
      * Return HTML code that contains a list of application icons.
      **/
-    QString applicationIconList( const list<string> & fileList ) const;
+    QString applicationIconList( const list<string> & fileList );
 
     /**
      * Return HTML code with a base64-encoded icon in an <img> tag.
@@ -83,6 +84,11 @@ protected:
      * Search for all desktop files in a file list.
      **/
     QStringList findDesktopFiles( const list<string> & fileList ) const;
+
+
+    // Data members
+
+    SimpleDesktopParser _desktopParser;
 };
 
 
