@@ -299,7 +299,7 @@ YQPkgObjList::setAllItemStatus( ZyppStatus newStatus, bool force )
                 }
                 else
                 {
-                    if ( item->selectable()->installedObj()      &&
+                    if ( item->selectable()->hasInstalledObj()   &&
                          item->status() != S_Protected           &&
                          item->selectable()->updateCandidateObj()   )
                     {
@@ -1016,6 +1016,14 @@ YQPkgObjListItem::bySelection() const
 void
 YQPkgObjListItem::setStatus( ZyppStatus newStatus, bool sendSignals )
 {
+    bool isInstalled = selectable()->hasInstalledObj();
+
+    if ( newStatus == S_Protected && ! isInstalled )
+        return;
+
+    if ( newStatus == S_Taboo && isInstalled ) // Issue #174
+        return;
+
     ZyppStatus oldStatus = selectable()->status();
     selectable()->setStatus( newStatus );
 
