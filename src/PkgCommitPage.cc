@@ -211,8 +211,14 @@ void PkgCommitPage::realCommit()
 
     try
     {
-        logInfo() << "Starting package transactions" << endl;
+        logInfo() << "Resetting resolver" << endl;
 
+        // Don't waste 10 seconds writing an upgrade test case (#175)
+        zypp::getZYpp()->resolver()->setUpdateMode ( false );
+        zypp::getZYpp()->resolver()->setUpgradeMode( false );
+        
+        logInfo() << "Starting package transactions" << endl;
+        
         zypp::getZYpp()->commit( commitPolicy() );
 
         logInfo() << "Package transactions done" << endl;
