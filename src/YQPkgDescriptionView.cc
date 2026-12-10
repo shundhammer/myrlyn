@@ -155,7 +155,7 @@ QString YQPkgDescriptionView::simpleHtmlParagraphs( QString text )
         }
         else
         {
-            html += line;
+            html += " " + line;
         }
 
     }
