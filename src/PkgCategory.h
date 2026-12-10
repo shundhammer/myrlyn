@@ -1,0 +1,133 @@
+/*  ---------------------------------------------------------
+               __  __            _
+              |  \/  |_   _ _ __| |_   _ _ __
+              | |\/| | | | | '__| | | | | '_ \
+              | |  | | |_| | |  | | |_| | | | |
+              |_|  |_|\__, |_|  |_|\__, |_| |_|
+                      |___/        |___/
+    ---------------------------------------------------------
+
+    Project:  Myrlyn Package Manager GUI
+    Copyright (c) Stefan Hundhammer <Stefan.Hundhammer@gmx.de>
+    License:  GPL V2 - See file LICENSE for details.
+
+ */
+
+
+#ifndef PkgCategory_h
+#define PkgCategory_h
+
+#include <cstdint>   // int8_t
+#include <QString>
+#include "YQZypp.h"  // ZyppSel, ZyppObj
+
+
+/**
+ * Package category attributes.
+ **/
+class PkgCategory
+{
+public:
+
+    /**
+     * Constructor.
+     **/
+    PkgCategory( ZyppSel selectable );
+
+    QString name()         const { return _name;            }
+
+    bool    isApp()        const { return _isApp;           }
+    bool    isLib()        const { return _isLib;           }
+
+    bool    usesQt()       const { return _usesQt;          }
+    int     qtVersion()    const { return _qtMajorVersion;  }
+
+    bool    usesKde()      const { return _usesKde;         }
+    int     kdeVersion()   const { return _kdeMajorVersion; }
+
+    bool    usesGtk()      const { return _usesGtk;         }
+    int     gtkVersion()   const { return _gtkMajorVersion; }
+
+    bool    usesTk()       const { return _usesTk;          }
+    bool    usesAthena3d() const { return _usesAthena3d;    }
+    bool    usesAthena()   const { return _usesAthena;      }
+
+
+protected:
+
+    /**
+     * Return 'true' if 'name' starts with "lib" (but not "libreoffice")
+     * and set _isLib accordingly.
+     **/
+    bool isLibPkg( const QString & name );
+
+    /**
+     * Return 'true' if 'obj' is an application,
+     * i.e. if it provides 'application()',
+     * and set _isApp accordingly.
+     **/
+    bool isAppPkg( ZyppObj obj );
+
+    /**
+     * Return 'true' if 'obj' provides 'application()'.
+     **/
+    bool providesApplication( ZyppObj obj ) const;
+
+    /**
+     * Check the application toolkit(s) and set the internal fields
+     * accordingly.
+     **/
+    void checkAppToolkit( ZyppObj obj );
+
+    /**
+     * Check the 'req' capabilites for a match of 'regExp'.
+     *
+     * If 'ret_version' is non-null and 'regExp' is > 0, a version number in a
+     * regexp subexpression (...) is returned in 'ret_version', and the highest
+     * version number in 'req' is searched.
+     *
+     *   "libQt(\\d+)Widgets" -> "libQt5Widgets", "libQt6Widgets" -> 'true', 6
+     **/
+    bool hasRequires( const zypp::Capabilities & req,
+                      const QRegularExpression & regExp,
+                      int      subMatchNo  = -1,
+                      int8_t * ret_version = 0 ) const;
+
+
+    //
+    // Data members
+    //
+    // This is optimized for a small memory footprint.
+
+    bool    _isApp:1;
+    bool    _isLib:1;
+
+    // Common GUI toolkits
+
+    bool    _usesQt:1;
+    bool    _usesKde:1;
+    bool    _usesGtk:1;
+
+    // Ancient GUI toolkits
+
+    bool    _usesTk:1;
+    bool    _usesAthena3d:1;
+    bool    _usesAthena:1;
+
+
+    // Larger members, intentionally kept separate from the booleans so the
+    // compiler can pack the booleans as tightly as possible to save RAM.
+
+    // Toolkit versions (<1 for "does not apply").
+    // 7 bits value + 1 bit sign are plenty for any of them.
+
+    int8_t  _qtMajorVersion;
+    int8_t  _kdeMajorVersion;
+    int8_t  _gtkMajorVersion;
+
+    QString _name;
+
+};  // class PkgCategory
+
+
+#endif // PkgCategory_h

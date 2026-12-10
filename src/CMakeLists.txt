@@ -28,6 +28,7 @@ set( SOURCES
   InitReposPage.cc
   KeyRingCallbacks.cc
   MainWindow.cc
+  PkgCategory.cc
   PkgCommitCallbacks.cc
   PkgCommitPage.cc
   PkgTasks.cc

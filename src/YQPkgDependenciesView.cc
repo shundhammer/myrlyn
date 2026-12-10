@@ -172,7 +172,7 @@ YQPkgDependenciesView::htmlLines( const ZyppCap & capSet )
         if ( ! html.isEmpty() )
             html += "<br>";
 
-        html += htmlEscape( ( *it).asString().c_str() );
+        html += htmlEscape( (*it).asString().c_str() );
     }
 
     return html;
