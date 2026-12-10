@@ -52,6 +52,19 @@ public:
     bool    usesAthena3d() const { return _usesAthena3d;    }
     bool    usesAthena()   const { return _usesAthena;      }
 
+    /**
+     * Return a list of the categories of this package:
+     *
+     * ["GUI App", "KDE6", "Qt6"]  or
+     * ["GUI App", "Gtk4" ]        or
+     * ["GUI App", "Athena 3D"]    or
+     * ["Lib"]                     or
+     * []  (empty list)
+     *
+     * Texts that are not names ("GUI App", "Lib") are translated.
+     **/
+    QStringList categories() const;
+
 
 protected:
 
@@ -60,13 +73,6 @@ protected:
      * and set _isLib accordingly.
      **/
     bool isLibPkg( const QString & name );
-
-    /**
-     * Return 'true' if 'obj' is an application,
-     * i.e. if it provides 'application()',
-     * and set _isApp accordingly.
-     **/
-    bool isAppPkg( ZyppObj obj );
 
     /**
      * Return 'true' if 'obj' provides 'application()'.
@@ -93,6 +99,10 @@ protected:
                       int      subMatchNo  = -1,
                       int8_t * ret_version = 0 ) const;
 
+    /**
+     * Return a string describing a toolkit and its version (if >0).
+     **/
+    QString toolkitWithVersion( const QString & toolkit, int version ) const;
 
     //
     // Data members

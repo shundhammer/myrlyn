@@ -51,6 +51,7 @@ YQPkgTechnicalDetailsView::showDetails( ZyppSel selectable )
     QString html = htmlStart();
 
     html += htmlHeading( selectable );
+    html += pkgCategoryLine( selectable );
 
     ZyppPkg candidate = tryCastToZyppPkg( selectable->candidateObj() );
     ZyppPkg installed = tryCastToZyppPkg( selectable->installedObj() );

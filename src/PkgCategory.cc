@@ -19,6 +19,7 @@
 
 #include "Exception.h"
 #include "Logger.h"
+#include "YQi18n.h"
 #include "utf8.h"
 #include "PkgCategory.h"
 
@@ -48,9 +49,7 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     if ( isLibPkg( _name ) )
         return;
 
-    if ( ! isAppPkg( obj ) )
-        return;
-
+    _isApp = providesApplication( obj );
     checkAppToolkit( obj );
 }
 
@@ -61,14 +60,6 @@ bool PkgCategory::isLibPkg( const QString & name )
         ! name.startsWith( "libreoffice", Qt::CaseInsensitive );
 
     return _isLib;
-}
-
-
-bool PkgCategory::isAppPkg( ZyppObj obj )
-{
-    _isApp = providesApplication( obj );
-
-    return _isApp;
 }
 
 
@@ -111,6 +102,12 @@ void PkgCategory::checkAppToolkit( ZyppObj obj )
     _usesTk       = hasRequires( req, tkRegExp       );
     _usesAthena3d = hasRequires( req, athena3dRegExp );
     _usesAthena   = hasRequires( req, athenaRegExp   );
+
+    if ( _usesQt || _usesKde || _usesGtk ||
+         _usesTk || _usesAthena3d || _usesAthena )
+    {
+        _isApp = true;
+    }
 }
 
 
@@ -175,4 +172,54 @@ bool PkgCategory::hasRequires( const Capabilities       & req,
     }
 
     return foundMatch;
+}
+
+
+QStringList PkgCategory::categories() const
+{
+    QStringList cat;
+
+    if ( isLib() )
+    {
+        cat << _( "Lib" );
+        return cat;
+    }
+
+    if ( isApp() )
+    {
+        cat << _( "GUI App" );
+
+        // The toolkit names are intentionally not translated.
+
+        if ( usesKde() )
+            cat << toolkitWithVersion( "KDE", kdeVersion() );
+
+        if ( usesQt() )
+            cat << toolkitWithVersion( "Qt",  qtVersion()  );
+
+        if ( usesGtk() )
+            cat << toolkitWithVersion( "Gtk", gtkVersion() );
+
+        if ( usesTk() )
+            cat << "Tk";
+
+        if ( usesAthena3d() )
+            cat << "Athena 3D";
+
+        if ( usesAthena() )
+            cat << "Athena";
+    }
+
+    return cat;
+}
+
+
+QString PkgCategory::toolkitWithVersion( const QString & toolkit, int version ) const
+{
+    QString result = toolkit;
+
+    if ( version > 0 )
+        result += QString::number( version );
+
+    return result;
 }

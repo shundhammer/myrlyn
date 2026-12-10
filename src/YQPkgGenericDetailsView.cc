@@ -24,6 +24,7 @@
 
 #include "Exception.h"
 #include "Logger.h"
+#include "PkgCategory.h"
 #include "utf8.h"
 #include "YQPkgGenericDetailsView.h"
 
@@ -265,3 +266,34 @@ YQPkgGenericDetailsView::hcell( QString contents )
 }
 
 
+QString
+YQPkgGenericDetailsView::pkgCategoryLine( ZyppSel selectable )
+{
+    PkgCategory pkgCategory( selectable );
+    QStringList categories = pkgCategory.categories();
+
+    if ( categories.isEmpty() )
+        return "<br>";
+
+    QString spacing = QString( "&nbsp;" ).repeated( 5 );
+    QString line;
+
+    for ( QString cat: categories )
+    {
+        if ( ! line.isEmpty() )
+            line += spacing;
+
+        line += QString( "[%1]" ).arg( cat );
+    }
+
+
+    // Need to wrap the content into a table to work around known Qt RichText
+    // problems with padding and margins. Yes, this is crazy.
+
+    QString html = "<table class='pkg-categories'>";
+    html += "<tr><td>";
+    html += "<b>" + line + "</b>";
+    html += "</td></tr></table>";
+
+    return html;
+}

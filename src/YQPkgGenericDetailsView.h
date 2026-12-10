@@ -118,6 +118,15 @@ public:
      **/
     static QString hcell( QString contents );
 
+    /**
+     * Return a html snippet describing the package categories:
+     *   [GUI App]   [KDE6]   [Qt6]
+     *   [GUI App]   [Gtk4]
+     *   [Lib]
+     *   (empty)
+     **/
+    static QString pkgCategoryLine( ZyppSel selectable );
+
 
 public slots:
 

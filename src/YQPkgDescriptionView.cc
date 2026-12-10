@@ -64,6 +64,7 @@ YQPkgDescriptionView::showDetails( ZyppSel selectable )
 
     QString html = htmlStart();
     html += htmlHeading( selectable, Qt::AlignLeft );
+    html += pkgCategoryLine( selectable );
 
     QString description = fromUTF8( selectable->theObj()->description() );
 
@@ -249,3 +250,4 @@ YQPkgDescriptionView::findDesktopFiles( const list<string> & fileList ) const
 
     return desktopFiles;
 }
+

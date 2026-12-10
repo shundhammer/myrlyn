@@ -48,28 +48,29 @@ YQPkgDependenciesView::showDetails( ZyppSel selectable )
         return;
     }
 
-    QString html_text = htmlStart();
-    html_text += htmlHeading( selectable );
+    QString html = htmlStart();
+    html += htmlHeading( selectable );
+    html += pkgCategoryLine( selectable );
 
     ZyppObj candidate = selectable->candidateObj();
     ZyppObj installed = selectable->installedObj();
 
     if ( candidate && installed && candidate != installed )
     {
-        html_text += complexTable( installed, candidate );
+        html += complexTable( installed, candidate );
     }
     else
     {
         if ( candidate )
-            html_text += simpleTable( candidate );
+            html += simpleTable( candidate );
 
         if ( installed )
-            html_text += simpleTable( installed );
+            html += simpleTable( installed );
     }
 
-    html_text += htmlEnd();
+    html += htmlEnd();
 
-    setHtml( html_text );
+    setHtml( html );
 }
 
 
