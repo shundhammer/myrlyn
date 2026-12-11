@@ -37,6 +37,7 @@ public:
     QString name()         const { return _name;            }
 
     bool    isApp()        const { return _isApp;           }
+    bool    isDesktopApp() const { return _isDesktopApp;    }
     bool    isLib()        const { return _isLib;           }
 
     bool    usesQt()       const { return _usesQt;          }
@@ -69,10 +70,22 @@ public:
 protected:
 
     /**
+     * Return 'true' if 'obj' provides 'application()' or
+     * 'application(*.desktop) and set _isApp and _isDesktopApp accordingly.
+     **/
+    bool checkApp( ZyppObj obj );
+
+    /**
      * Return 'true' if 'name' starts with "lib" (but not "libreoffice")
      * and set _isLib accordingly.
      **/
     bool isLibPkg( const QString & name );
+
+    /**
+     * Packages that are known to be not apps based on their name:
+     * Plugins, fonts, -lang (translations) etc.
+     **/
+    bool isKnownNonApp( const QString & name );
 
     /**
      * Return 'true' if 'obj' provides 'application()'.
@@ -94,10 +107,10 @@ protected:
      *
      *   "libQt(\\d+)Widgets" -> "libQt5Widgets", "libQt6Widgets" -> 'true', 6
      **/
-    bool hasRequires( const zypp::Capabilities & req,
-                      const QRegularExpression & regExp,
-                      int      subMatchNo  = -1,
-                      int8_t * ret_version = 0 ) const;
+    bool hasCapability( const zypp::Capabilities & req,
+                        const QRegularExpression & regExp,
+                        int      subMatchNo  = -1,
+                        int8_t * ret_version = 0 ) const;
 
     /**
      * Return a string describing a toolkit and its version (if >0).
@@ -110,6 +123,7 @@ protected:
     // This is optimized for a small memory footprint.
 
     bool    _isApp:1;
+    bool    _isDesktopApp:1;
     bool    _isLib:1;
 
     // Common GUI toolkits

@@ -49,12 +49,29 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     if ( isLibPkg( _name ) )
         return;
 
-    _isApp = providesApplication( obj );
+    if ( isKnownNonApp( _name ) )
+        return;
+
+    checkApp( obj );
     checkAppToolkit( obj );
 }
 
 
-bool PkgCategory::isLibPkg( const QString & name )
+bool
+PkgCategory::checkApp( ZyppObj obj )
+{
+    _isApp = providesApplication( obj );
+
+    static const QRegularExpression desktopAppRegExp ( "application\\(.*\\.desktop\\)" );
+    Capabilities provides = obj->dep_provides();
+    _isDesktopApp = hasCapability( provides, desktopAppRegExp );
+
+    return _isApp || _isDesktopApp;
+}
+
+
+bool
+PkgCategory::isLibPkg( const QString & name )
 {
     _isLib =name.startsWith( "lib" ) &&
         ! name.startsWith( "libreoffice", Qt::CaseInsensitive );
@@ -63,7 +80,8 @@ bool PkgCategory::isLibPkg( const QString & name )
 }
 
 
-bool PkgCategory::providesApplication( ZyppObj obj ) const
+bool
+PkgCategory::providesApplication( ZyppObj obj ) const
 {
     if ( ! obj )
         return false;
@@ -78,7 +96,8 @@ bool PkgCategory::providesApplication( ZyppObj obj ) const
 }
 
 
-void PkgCategory::checkAppToolkit( ZyppObj obj )
+void
+PkgCategory::checkAppToolkit( ZyppObj obj )
 {
     Capabilities req = obj->dep_requires();
 
@@ -95,26 +114,21 @@ void PkgCategory::checkAppToolkit( ZyppObj obj )
     static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*" );
     static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"   );
 
-    _usesQt  = hasRequires( req, qtRegExp,  1, &_qtMajorVersion  );
-    _usesKde = hasRequires( req, kdeRegExp, 1, &_kdeMajorVersion );
-    _usesGtk = hasRequires( req, gtkRegExp, 1, &_gtkMajorVersion );
+    _usesQt  = hasCapability( req, qtRegExp,  1, &_qtMajorVersion  );
+    _usesKde = hasCapability( req, kdeRegExp, 1, &_kdeMajorVersion );
+    _usesGtk = hasCapability( req, gtkRegExp, 1, &_gtkMajorVersion );
 
-    _usesTk       = hasRequires( req, tkRegExp       );
-    _usesAthena3d = hasRequires( req, athena3dRegExp );
-    _usesAthena   = hasRequires( req, athenaRegExp   );
-
-    if ( _usesQt || _usesKde || _usesGtk ||
-         _usesTk || _usesAthena3d || _usesAthena )
-    {
-        _isApp = true;
-    }
+    _usesTk       = hasCapability( req, tkRegExp       );
+    _usesAthena3d = hasCapability( req, athena3dRegExp );
+    _usesAthena   = hasCapability( req, athenaRegExp   );
 }
 
 
-bool PkgCategory::hasRequires( const Capabilities       & req,
-                               const QRegularExpression & regExp,
-                               int      subMatchNo,
-                               int8_t * ret_version ) const
+bool
+PkgCategory::hasCapability( const Capabilities       & req,
+                            const QRegularExpression & regExp,
+                            int      subMatchNo,
+                            int8_t * ret_version ) const
 {
     bool foundMatch     = false;
 
@@ -175,7 +189,30 @@ bool PkgCategory::hasRequires( const Capabilities       & req,
 }
 
 
-QStringList PkgCategory::categories() const
+bool
+PkgCategory::isKnownNonApp( const QString & name )
+{
+    if ( name.contains( "plugin", Qt::CaseInsensitive ) )
+        return true;
+
+    if ( name.contains( "font", Qt::CaseInsensitive ) )
+        return true;
+
+    if ( name.contains( "-lang", Qt::CaseInsensitive ) )
+        return true;
+
+    if ( name.contains( "-trans", Qt::CaseInsensitive ) )
+        return true;
+
+    if ( name.contains( "codec", Qt::CaseInsensitive ) )
+        return true;
+
+    return false;
+}
+
+
+QStringList
+PkgCategory::categories() const
 {
     QStringList cat;
 
@@ -185,9 +222,17 @@ QStringList PkgCategory::categories() const
         return cat;
     }
 
-    if ( isApp() )
+    if ( isApp() || isDesktopApp() )
     {
-        cat << _( "GUI App" );
+        if ( isDesktopApp() )
+        {
+            if ( usesKde() || usesQt() || usesGtk() )
+                cat << _( "GUI App" );
+            else
+                cat << _( "Desktop App" );
+        }
+        else if ( isApp() )
+            cat << _( "App" );
 
         // The toolkit names are intentionally not translated.
 
@@ -214,7 +259,8 @@ QStringList PkgCategory::categories() const
 }
 
 
-QString PkgCategory::toolkitWithVersion( const QString & toolkit, int version ) const
+QString
+PkgCategory::toolkitWithVersion( const QString & toolkit, int version ) const
 {
     QString result = toolkit;
 
