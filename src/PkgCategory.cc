@@ -29,6 +29,7 @@ using zypp::Capabilities;
 
 PkgCategory::PkgCategory( ZyppSel sel ):
     _isApp( false ),
+    _isDesktopApp( false ),
     _isLib( false ),
     _usesQt( false ),
     _usesKde( false ),
