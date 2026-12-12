@@ -102,7 +102,7 @@ PkgCategory::providesApplication( ZyppObj obj ) const
 void
 PkgCategory::checkAppToolkit( ZyppObj obj )
 {
-    Capabilities req = obj->dep_requires();
+    Capabilities depRequires = obj->dep_requires(); // 'requires' is a reserved word in C++20
 
     // Regexps. Note that capture group #0 is the entire match.
     // #1 is the first (...) expression.
@@ -117,13 +117,13 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*" );
     static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"   );
 
-    _usesQt  = hasCapability( req, qtRegExp,  1, &_qtMajorVersion  );
-    _usesKde = hasCapability( req, kdeRegExp, 1, &_kdeMajorVersion );
-    _usesGtk = hasCapability( req, gtkRegExp, 1, &_gtkMajorVersion );
+    _usesQt  = hasCapability( depRequires, qtRegExp,  1, &_qtMajorVersion  );
+    _usesKde = hasCapability( depRequires, kdeRegExp, 1, &_kdeMajorVersion );
+    _usesGtk = hasCapability( depRequires, gtkRegExp, 1, &_gtkMajorVersion );
 
-    _usesTk       = hasCapability( req, tkRegExp       );
-    _usesAthena3d = hasCapability( req, athena3dRegExp );
-    _usesAthena   = hasCapability( req, athenaRegExp   );
+    _usesTk       = hasCapability( depRequires, tkRegExp       );
+    _usesAthena3d = hasCapability( depRequires, athena3dRegExp );
+    _usesAthena   = hasCapability( depRequires, athenaRegExp   );
 }
 
 
