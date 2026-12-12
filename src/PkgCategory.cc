@@ -128,12 +128,12 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
 
 
 bool
-PkgCategory::hasCapability( const Capabilities       & req,
+PkgCategory::hasCapability( const Capabilities       & capabilities,
                             const QRegularExpression & regExp,
                             int      subMatchNo,
                             int8_t * ret_version ) const
 {
-    bool foundMatch     = false;
+    bool foundMatch = false;
 
     if ( ! regExp.isValid() )
     {
@@ -154,12 +154,12 @@ PkgCategory::hasCapability( const Capabilities       & req,
 
     int8_t highestVersion = 0;
 
-    for ( Capabilities::const_iterator it = req.begin();
-          it != req.end();
+    for ( Capabilities::const_iterator it = capabilities.begin();
+          it != capabilities.end();
           ++it )
     {
-        QString cap = fromUTF8( (*it).asString() );
-        QRegularExpressionMatch match = regExp.match( cap );
+        QString capability = fromUTF8( (*it).asString() );
+        QRegularExpressionMatch match = regExp.match( capability );
 
         if ( match.hasMatch() )
         {
@@ -178,7 +178,7 @@ PkgCategory::hasCapability( const Capabilities       & req,
             int  version = subMatch.toInt( &ok );
 
             if ( ok &&
-                 version > 0 && version <= 255 &&
+                 version > 0 && version <= 127 && // int8_t, i.e. signed char!
                  version > highestVersion )
             {
                 highestVersion = (int8_t) version;

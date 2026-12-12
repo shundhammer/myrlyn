@@ -99,7 +99,7 @@ protected:
     void checkAppToolkit( ZyppObj obj );
 
     /**
-     * Check the 'req' capabilites for a match of 'regExp'.
+     * Check 'capabilites' (requires or provides) for a match of 'regExp'.
      *
      * If 'ret_version' is non-null and 'regExp' is > 0, a version number in a
      * regexp subexpression (...) is returned in 'ret_version', and the highest
@@ -107,7 +107,7 @@ protected:
      *
      *   "libQt(\\d+)Widgets" -> "libQt5Widgets", "libQt6Widgets" -> 'true', 6
      **/
-    bool hasCapability( const zypp::Capabilities & req,
+    bool hasCapability( const zypp::Capabilities & capabilities,
                         const QRegularExpression & regExp,
                         int      subMatchNo  = -1,
                         int8_t * ret_version = 0 ) const;
