@@ -23,6 +23,8 @@
 #include "utf8.h"
 #include "PkgCategory.h"
 
+#define SHOW_CAT_LIB  0
+
 using zypp::Capability;
 using zypp::Capabilities;
 
@@ -74,7 +76,7 @@ PkgCategory::checkApp( ZyppObj obj )
 bool
 PkgCategory::isLibPkg( const QString & name )
 {
-    _isLib =name.startsWith( "lib" ) &&
+    _isLib = name.startsWith( "lib" ) &&
         ! name.startsWith( "libreoffice", Qt::CaseInsensitive );
 
     return _isLib;
@@ -217,11 +219,14 @@ PkgCategory::categories() const
 {
     QStringList cat;
 
+#if SHOW_CAT_LIB
+
     if ( isLib() )
     {
         cat << _( "Lib" );
         return cat;
     }
+#endif
 
     if ( isApp() || isDesktopApp() )
     {
