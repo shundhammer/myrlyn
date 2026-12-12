@@ -30,19 +30,27 @@ using zypp::Capabilities;
 
 
 PkgCategory::PkgCategory( ZyppSel sel ):
-    _isApp( false ),
-    _isDesktopApp( false ),
-    _isLib( false ),
-    _usesQt( false ),
-    _usesKde( false ),
-    _usesGtk( false ),
+    _isApp        ( false ),
+    _isDesktopApp ( false ),
+    _isLib        ( false ),
+
+    _usesQt       ( false ),
+    _usesKde      ( false ),
+    _usesGtk      ( false ),
+
     _usesWxWidgets( false ),
-    _usesTk( false ),
-    _usesAthena3d( false ),
-    _usesAthena( false ),
-    _qtMajorVersion( -1 ),
+    _usesTk       ( false ),
+    _usesAthena3d ( false ),
+    _usesAthena   ( false ),
+
+    _usesSdl      ( false ),
+    _usesOpenGl   ( false ),
+    _usesX11      ( false ),
+
+    _qtMajorVersion ( -1 ),
     _kdeMajorVersion( -1 ),
-    _gtkMajorVersion( -1 )
+    _gtkMajorVersion( -1 ),
+    _sdlMajorVersion( -1 )
 {
     if ( ! sel )
         return;
@@ -111,20 +119,34 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     // Keeping the regexps as static because they are expensive to construct,
     // and we will need them often.
 
-    // libwx_gtk2u_core
+    static const QRegularExpression kdeRegExp     ( "^libKF(\\d+).*"             );
+    static const QRegularExpression qtRegExp      ( "^libQt(\\d+)Widgets.*"      );
+    static const QRegularExpression pyQtRegExp    ( "^python.*[Qq]t(\\d+).*"     );
+    static const QRegularExpression libgtkRegExp  ( "^libgtk-(\\d+).*"           );
+    static const QRegularExpression gtkRegExp     ( "^[Gg]tk(\\d+)\\b.*"         );
+    static const QRegularExpression perlGtkRegExp ( "^perl-[Gg]tk(\\d+).*"       );
+    static const QRegularExpression perlGtkRegExp2( "^perl\\([Gg]tk(\\d+)\\).*"  );
 
-    static const QRegularExpression qtRegExp ( "^libQt(\\d+)Widgets.*"    );
-    static const QRegularExpression kdeRegExp( "^libKF(\\d+).*"           );
-    static const QRegularExpression gtkRegExp( "^libgtk-(\\d+).*"         );
+    static const QRegularExpression wxGtkRegExp   ( "^libwx_gtk(\\d+).*core.*"   );
+    static const QRegularExpression tkRegExp      ( "^(tk|libtk).*"              );
+    static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*"           );
+    static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"             );
 
-    static const QRegularExpression wxGtkRegExp   ( "^libwx_gtk(\\d+).*core.*" );
-    static const QRegularExpression tkRegExp      ( "^(tk|libtk).*"    );
-    static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*" );
-    static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"   );
+    static const QRegularExpression sdlRegExp     ( "^libSDL(\\d*).*"            );
+    static const QRegularExpression openGlRegExp  ( "^lib(openGL|GL|GLX)\\.so.*" );
+    static const QRegularExpression x11RegExp     ( "^libX11\\.so.*"             );
 
-    _usesQt  = hasCapability( depRequires, qtRegExp,  1, &_qtMajorVersion  );
     _usesKde = hasCapability( depRequires, kdeRegExp, 1, &_kdeMajorVersion );
-    _usesGtk = hasCapability( depRequires, gtkRegExp, 1, &_gtkMajorVersion );
+
+    _usesQt  =
+        hasCapability( depRequires, qtRegExp,       1, &_qtMajorVersion  ) ||
+        hasCapability( depRequires, pyQtRegExp,     1, &_qtMajorVersion  );
+
+    _usesGtk =
+        hasCapability( depRequires, libgtkRegExp,   1, &_gtkMajorVersion ) ||
+        hasCapability( depRequires, gtkRegExp,      1, &_gtkMajorVersion ) ||
+        hasCapability( depRequires, perlGtkRegExp,  1, &_gtkMajorVersion ) ||
+        hasCapability( depRequires, perlGtkRegExp2, 1, &_gtkMajorVersion );
 
     int8_t wxVersion = 0;
     _usesWxWidgets = hasCapability( depRequires, wxGtkRegExp, 1, &wxVersion );
@@ -138,6 +160,10 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     _usesTk       = hasCapability( depRequires, tkRegExp       );
     _usesAthena3d = hasCapability( depRequires, athena3dRegExp );
     _usesAthena   = hasCapability( depRequires, athenaRegExp   );
+
+    _usesSdl      = hasCapability( depRequires, sdlRegExp, 1, &_sdlMajorVersion );
+    _usesOpenGl   = hasCapability( depRequires, openGlRegExp   );
+    _usesX11      = hasCapability( depRequires, x11RegExp      );
 }
 
 
@@ -247,15 +273,9 @@ PkgCategory::categories() const
 
     if ( isApp() || isDesktopApp() )
     {
-        if ( isDesktopApp() )
-        {
-            if ( usesKde() || usesQt() || usesGtk() )
-                cat << _( "GUI App" );
-            else
-                cat << _( "Desktop App" );
-        }
-        else if ( isApp() )
-            cat << _( "App" );
+        if      ( isGuiApp()     )  cat << _( "GUI App"     );
+        else if ( isDesktopApp() )  cat << _( "Desktop App" );
+        else if ( isApp()        )  cat << _( "App"         );
 
         // The toolkit names are intentionally not translated.
 
@@ -279,6 +299,19 @@ PkgCategory::categories() const
 
         if ( usesAthena() )
             cat << "Athena";
+
+        if ( usesSdl()    )
+            cat << toolkitWithVersion( "SDL", sdlVersion() );
+
+        if ( usesOpenGl() )
+            cat << "OpenGL";
+
+        if ( ! usesGuiToolkit()     &&
+             ! usesVectorGraphics() &&
+             usesX11() )
+        {
+            cat << "libX11";
+        }
     }
 
     return cat;

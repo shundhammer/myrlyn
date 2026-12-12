@@ -54,6 +54,47 @@ public:
     bool    usesAthena3d() const  { return _usesAthena3d;    }
     bool    usesAthena()   const  { return _usesAthena;      }
 
+    bool    usesSdl()      const  { return _usesSdl;         }
+    int     sdlVersion()   const  { return _sdlMajorVersion; }
+
+    bool    usesOpenGl()   const  { return _usesOpenGl;      }
+    bool    usesX11()      const  { return _usesX11;         }
+
+
+    bool isGuiApp() const
+        {
+            return usesGuiToolkit()
+                || usesLowLevelGraphics()
+                ;
+        }
+
+    bool usesGuiToolkit() const
+        {
+            return usesQt()
+                || usesKde()
+                || usesGtk()
+                || usesWxWidgets()
+                || usesTk()
+                || usesAthena3d()
+                || usesAthena()
+                ;
+        }
+
+    bool usesVectorGraphics() const
+        {
+            return usesSdl()
+                || usesOpenGl()
+                ;
+        }
+
+    bool usesLowLevelGraphics() const
+        {
+            return usesSdl()
+                || usesOpenGl()
+                || usesX11()
+                ;
+        }
+
     /**
      * Return a list of the categories of this package:
      *
@@ -140,6 +181,12 @@ protected:
     bool    _usesAthena3d:1;
     bool    _usesAthena:1;
 
+    // Low-level graphics
+
+    bool    _usesSdl:1;
+    bool    _usesOpenGl:1;
+    bool    _usesX11:1;
+
 
     // Larger members, intentionally kept separate from the booleans so the
     // compiler can pack the booleans as tightly as possible to save RAM.
@@ -150,6 +197,7 @@ protected:
     int8_t  _qtMajorVersion;
     int8_t  _kdeMajorVersion;
     int8_t  _gtkMajorVersion;
+    int8_t  _sdlMajorVersion;
 
     QString _name;
 
