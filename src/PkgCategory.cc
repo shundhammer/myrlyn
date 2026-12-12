@@ -36,6 +36,7 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     _usesQt( false ),
     _usesKde( false ),
     _usesGtk( false ),
+    _usesWxWidgets( false ),
     _usesTk( false ),
     _usesAthena3d( false ),
     _usesAthena( false ),
@@ -110,9 +111,13 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     // Keeping the regexps as static because they are expensive to construct,
     // and we will need them often.
 
-    static const QRegularExpression qtRegExp ( "^libQt(\\d+)Widgets.*" );
-    static const QRegularExpression kdeRegExp( "^libKF(\\d+).*"        );
-    static const QRegularExpression gtkRegExp( "^libgtk-(\\d+).*"      );
+    // libwx_gtk2u_core
+
+    static const QRegularExpression qtRegExp ( "^libQt(\\d+)Widgets.*"    );
+    static const QRegularExpression kdeRegExp( "^libKF(\\d+).*"           );
+    static const QRegularExpression gtkRegExp( "^libgtk-(\\d+).*"         );
+
+    static const QRegularExpression wxGtkRegExp   ( "^libwx_gtk(\\d+).*core.*" );
     static const QRegularExpression tkRegExp      ( "^(tk|libtk).*"    );
     static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*" );
     static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"   );
@@ -120,6 +125,15 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     _usesQt  = hasCapability( depRequires, qtRegExp,  1, &_qtMajorVersion  );
     _usesKde = hasCapability( depRequires, kdeRegExp, 1, &_kdeMajorVersion );
     _usesGtk = hasCapability( depRequires, gtkRegExp, 1, &_gtkMajorVersion );
+
+    int8_t wxVersion = 0;
+    _usesWxWidgets = hasCapability( depRequires, wxGtkRegExp, 1, &wxVersion );
+
+    if ( _usesWxWidgets && ! _usesGtk )
+    {
+        _usesGtk = true;
+        _gtkMajorVersion = wxVersion;
+    }
 
     _usesTk       = hasCapability( depRequires, tkRegExp       );
     _usesAthena3d = hasCapability( depRequires, athena3dRegExp );
@@ -253,6 +267,9 @@ PkgCategory::categories() const
 
         if ( usesGtk() )
             cat << toolkitWithVersion( "Gtk", gtkVersion() );
+
+        if ( usesWxWidgets() )
+            cat << "wxWidgets";
 
         if ( usesTk() )
             cat << "Tk";

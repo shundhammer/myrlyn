@@ -34,24 +34,25 @@ public:
      **/
     PkgCategory( ZyppSel selectable );
 
-    QString name()         const { return _name;            }
+    QString name()         const  { return _name;            }
 
-    bool    isApp()        const { return _isApp;           }
-    bool    isDesktopApp() const { return _isDesktopApp;    }
-    bool    isLib()        const { return _isLib;           }
+    bool    isApp()        const  { return _isApp;           }
+    bool    isDesktopApp() const  { return _isDesktopApp;    }
+    bool    isLib()        const  { return _isLib;           }
 
-    bool    usesQt()       const { return _usesQt;          }
-    int     qtVersion()    const { return _qtMajorVersion;  }
+    bool    usesQt()       const  { return _usesQt;          }
+    int     qtVersion()    const  { return _qtMajorVersion;  }
 
-    bool    usesKde()      const { return _usesKde;         }
-    int     kdeVersion()   const { return _kdeMajorVersion; }
+    bool    usesKde()      const  { return _usesKde;         }
+    int     kdeVersion()   const  { return _kdeMajorVersion; }
 
-    bool    usesGtk()      const { return _usesGtk;         }
-    int     gtkVersion()   const { return _gtkMajorVersion; }
+    bool    usesGtk()      const  { return _usesGtk;         }
+    int     gtkVersion()   const  { return _gtkMajorVersion; }
 
-    bool    usesTk()       const { return _usesTk;          }
-    bool    usesAthena3d() const { return _usesAthena3d;    }
-    bool    usesAthena()   const { return _usesAthena;      }
+    bool    usesWxWidgets() const { return _usesWxWidgets;   }
+    bool    usesTk()       const  { return _usesTk;          }
+    bool    usesAthena3d() const  { return _usesAthena3d;    }
+    bool    usesAthena()   const  { return _usesAthena;      }
 
     /**
      * Return a list of the categories of this package:
@@ -131,6 +132,7 @@ protected:
     bool    _usesQt:1;
     bool    _usesKde:1;
     bool    _usesGtk:1;
+    bool    _usesWxWidgets:1;
 
     // Ancient GUI toolkits
 
