@@ -201,8 +201,11 @@ PkgCategory::isKnownNonApp( const QString & name )
         return true;
     }
 
-    if ( name.contains( "font", Qt::CaseInsensitive ) )
+    if ( name.contains( "font", Qt::CaseInsensitive ) &&
+         ! name.startsWith( "font", Qt::CaseInsensitive ) )
+    {
         return true;
+    }
 
     if ( name.contains( "-lang", Qt::CaseInsensitive ) )
         return true;
