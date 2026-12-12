@@ -195,16 +195,16 @@ PkgCategory::hasCapability( const Capabilities       & req,
 bool
 PkgCategory::isKnownNonApp( const QString & name )
 {
-    if ( name.contains( "plugin", Qt::CaseInsensitive ) )
+    if ( name.contains( "plugin", Qt::CaseInsensitive ) &&
+         ! name.startsWith( "xfce" ) )
+    {
         return true;
+    }
 
     if ( name.contains( "font", Qt::CaseInsensitive ) )
         return true;
 
     if ( name.contains( "-lang", Qt::CaseInsensitive ) )
-        return true;
-
-    if ( name.contains( "-trans", Qt::CaseInsensitive ) )
         return true;
 
     if ( name.contains( "codec", Qt::CaseInsensitive ) )
