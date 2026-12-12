@@ -119,22 +119,23 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     // Keeping the regexps as static because they are expensive to construct,
     // and we will need them often.
 
-    static const QRegularExpression kdeRegExp     ( "^libKF(\\d+).*"             );
-    static const QRegularExpression qtRegExp      ( "^libQt(\\d+)Widgets.*"      );
-    static const QRegularExpression pyQtRegExp    ( "^python.*[Qq]t(\\d+).*"     );
-    static const QRegularExpression libgtkRegExp  ( "^libgtk-(\\d+).*"           );
-    static const QRegularExpression gtkRegExp     ( "^[Gg]tk(\\d+)\\b.*"         );
-    static const QRegularExpression perlGtkRegExp ( "^perl-[Gg]tk(\\d+).*"       );
-    static const QRegularExpression perlGtkRegExp2( "^perl\\([Gg]tk(\\d+)\\).*"  );
+    static const QRegularExpression kdeRegExp     ( "^libKF(\\d+).*"              );
+    static const QRegularExpression qtRegExp      ( "^libQt(\\d+)(Widgets|Gui|Qml)\\.so.*" );
+    static const QRegularExpression pyQtRegExp    ( "^python.*[Qq]t(\\d+).*"      );
+    static const QRegularExpression libgtkRegExp  ( "^libgtk-(\\d+).*"            );
+    static const QRegularExpression gtkRegExp     ( "^[Gg]tk(\\d+)\\b.*"          );
+    static const QRegularExpression perlGtkRegExp ( "^perl-[Gg]tk(\\d+).*"        );
+    static const QRegularExpression perlGtkRegExp2( "^perl\\([Gg]tk(\\d+)\\).*"   );
 
-    static const QRegularExpression wxGtkRegExp   ( "^libwx_gtk(\\d+).*core.*"   );
-    static const QRegularExpression tkRegExp      ( "^(tk|libtk).*"              );
-    static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*"           );
-    static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"             );
+    static const QRegularExpression wxGtkRegExp   ( "^libwx_gtk(\\d+).*core.*"    );
+    static const QRegularExpression wxPyGtkRegExp ( "^python(\\d+)-wxPython.*"    );
+    static const QRegularExpression tkRegExp      ( "^(tk|libtk).*"               );
+    static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*"            );
+    static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"              );
 
-    static const QRegularExpression sdlRegExp     ( "^libSDL(\\d*).*"            );
-    static const QRegularExpression openGlRegExp  ( "^lib(openGL|GL|GLX)\\.so.*" );
-    static const QRegularExpression x11RegExp     ( "^libX11\\.so.*"             );
+    static const QRegularExpression sdlRegExp     ( "^libSDL(\\d*).*"             );
+    static const QRegularExpression openGlRegExp  ( "^lib(OpenGL|GL|GLX)\\.so.*"  );
+    static const QRegularExpression x11RegExp     ( "^libX11\\.so.*"              );
 
     _usesKde = hasCapability( depRequires, kdeRegExp, 1, &_kdeMajorVersion );
 
@@ -149,7 +150,10 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
         hasCapability( depRequires, perlGtkRegExp2, 1, &_gtkMajorVersion );
 
     int8_t wxVersion = 0;
-    _usesWxWidgets = hasCapability( depRequires, wxGtkRegExp, 1, &wxVersion );
+
+    _usesWxWidgets =
+        hasCapability( depRequires, wxGtkRegExp, 1, &wxVersion ) ||
+        hasCapability( depRequires, wxPyGtkRegExp );
 
     if ( _usesWxWidgets && ! _usesGtk )
     {
