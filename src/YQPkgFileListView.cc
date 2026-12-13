@@ -184,7 +184,8 @@ YQPkgFileListView::qdirstatLink( ZyppPkg pkg ) const
 }
 
 
-void YQPkgFileListView::readSettings()
+void
+YQPkgFileListView::readSettings()
 {
     QSettings settings;
     settings.beginGroup( "FileListView" );
@@ -197,7 +198,8 @@ void YQPkgFileListView::readSettings()
 }
 
 
-void YQPkgFileListView::writeSettings()
+void
+YQPkgFileListView::writeSettings()
 {
     QSettings settings;
     settings.beginGroup( "FileListView" );

@@ -14,6 +14,7 @@
  */
 
 
+#include <QSettings>
 #include <QTabWidget>
 #include <QFile>
 
@@ -33,10 +34,13 @@
 #endif
 
 
-YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
-    : QTextBrowser( parent )
+YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent ):
+    QTextBrowser( parent ),
+    _maxPkgCategoriesCount( 999 )
 {
     _selectable = 0;
+
+    readSettings();
     document()->setDefaultStyleSheet( cachedStyleSheet() );
     setOpenLinks( false ); // Don't clear document when a link is clicked
     setFrameStyle( QFrame::NoFrame );
@@ -52,7 +56,7 @@ YQPkgGenericDetailsView::YQPkgGenericDetailsView( QWidget * parent )
 
 YQPkgGenericDetailsView::~YQPkgGenericDetailsView()
 {
-    // NOP
+    writeSettings();
 }
 
 
@@ -267,7 +271,7 @@ YQPkgGenericDetailsView::hcell( QString contents )
 
 
 QString
-YQPkgGenericDetailsView::pkgCategoryLine( ZyppSel selectable )
+YQPkgGenericDetailsView::pkgCategoryLine( ZyppSel selectable ) const
 {
     PkgCategory pkgCategory( selectable );
     QStringList categories = pkgCategory.categories();
@@ -277,9 +281,13 @@ YQPkgGenericDetailsView::pkgCategoryLine( ZyppSel selectable )
 
     QString spacing = QString( "&nbsp;" ).repeated( 5 );
     QString line;
+    int     count = 0;
 
     for ( QString cat: categories )
     {
+        if ( ++count > _maxPkgCategoriesCount )
+            break;
+
         if ( ! line.isEmpty() )
             line += spacing;
 
@@ -296,4 +304,23 @@ YQPkgGenericDetailsView::pkgCategoryLine( ZyppSel selectable )
     html += "</td></tr></table>";
 
     return html;
+}
+
+
+void YQPkgGenericDetailsView::readSettings()
+{
+    QSettings settings;
+    settings.beginGroup( "PkgDetailsViews" );
+    _maxPkgCategoriesCount = settings.value( "maxPkgCategoriesCount", 999 ).toInt();
+
+    settings.endGroup();
+}
+
+
+void YQPkgGenericDetailsView::writeSettings()
+{
+    QSettings settings;
+    settings.beginGroup( "PkgDetailsViews" );
+    settings.setValue( "maxPkgCategoriesCount", _maxPkgCategoriesCount );
+    settings.endGroup();
 }

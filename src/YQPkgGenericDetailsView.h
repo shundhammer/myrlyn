@@ -118,15 +118,6 @@ public:
      **/
     static QString hcell( QString contents );
 
-    /**
-     * Return a html snippet describing the package categories:
-     *   [GUI App]   [KDE6]   [Qt6]
-     *   [GUI App]   [Gtk4]
-     *   [Lib]
-     *   (empty)
-     **/
-    static QString pkgCategoryLine( ZyppSel selectable );
-
 
 public slots:
 
@@ -157,6 +148,29 @@ protected slots:
 protected:
 
     /**
+     * Return a html snippet describing the package categories:
+     *   [GUI App]   [KDE6]   [Qt6]
+     *   [GUI App]   [Gtk4]
+     *   [GUI App]   [Gtk2]   [wxWidgets]   [SDL2]    
+     *   (empty)
+     *
+     * The number of entries in the line is limited by 'maxPkgCategoriesCount'
+     * in the '[PkgDetailsViews]' section of the config file
+     * (~/.config/openSUSE/Myrlyn.conf). That limit may be 0.
+     **/
+    QString pkgCategoryLine( ZyppSel selectable ) const;
+
+    /**
+     * Read the settings from the config file.
+     **/
+    void readSettings();
+
+    /**
+     * Write the settings back to the config file.
+     **/
+    void writeSettings();
+
+    /**
      * Return the CSS (HTML Cascading Style Sheet) on this class hierarchy
      * level. The first call reads it from file; all subsequent calls return
      * the cached content.
@@ -168,6 +182,7 @@ protected:
 
     QTabWidget * _parentTab;
     ZyppSel      _selectable;
+    int          _maxPkgCategoriesCount;
 };
 
 
