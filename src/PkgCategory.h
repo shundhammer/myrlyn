@@ -19,7 +19,7 @@
 
 #include <cstdint>   // int8_t
 #include <QString>
-#include "YQZypp.h"  // ZyppSel, ZyppObj
+#include "YQZypp.h"  // ZyppSel, ZyppPkg
 
 
 /**
@@ -39,6 +39,7 @@ public:
     bool    isApp()        const  { return _isApp;           }
     bool    isDesktopApp() const  { return _isDesktopApp;    }
     bool    isLib()        const  { return _isLib;           }
+    bool    isGame()       const  { return _isGame;          }
 
     bool    usesQt()       const  { return _usesQt;          }
     int     qtVersion()    const  { return _qtMajorVersion;  }
@@ -59,12 +60,38 @@ public:
 
     bool    usesOpenGl()   const  { return _usesOpenGl;      }
     bool    usesX11()      const  { return _usesX11;         }
+    bool    usesNCurses()  const  { return _usesNCurses;     }
 
 
     bool isGuiApp() const
         {
-            return usesGuiToolkit()
-                || usesLowLevelGraphics()
+            return isApp() &&
+                ( usesGuiToolkit() ||
+                  usesLowLevelGraphics() )
+                ;
+        }
+
+    bool isTuiApp() const
+        {
+            return isApp()
+                && ! isGuiApp()
+                && usesNCurses()
+                ;
+        }
+
+    bool isGraphicsGame() const
+        {
+            return isGame()
+                && ( usesGuiToolkit()
+                     || usesLowLevelGraphics() )
+                ;
+        }
+
+    bool isTextModeGame() const
+        {
+            return isGame()
+                && ! isGuiApp()
+                && usesNCurses()
                 ;
         }
 
@@ -112,10 +139,10 @@ public:
 protected:
 
     /**
-     * Return 'true' if 'obj' provides 'application()' or
+     * Return 'true' if 'pkg' provides 'application()' or
      * 'application(*.desktop) and set _isApp and _isDesktopApp accordingly.
      **/
-    bool checkApp( ZyppObj obj );
+    bool checkApp( ZyppPkg pkg );
 
     /**
      * Return 'true' if 'name' starts with "lib" (but not "libreoffice")
@@ -130,15 +157,29 @@ protected:
     bool isKnownNonApp( const QString & name );
 
     /**
-     * Return 'true' if 'obj' provides 'application()'.
+     * Return 'true' if 'pkg' provides 'application()'.
      **/
-    bool providesApplication( ZyppObj obj ) const;
+    bool providesApplication( ZyppPkg pkg ) const;
 
     /**
-     * Check the application toolkit(s) and set the internal fields
+     * Return 'true' if 'pkg' has an RPM group tag with "Games"
+     * and set _isGame accordingly.
+     **/
+    bool checkGame( ZyppPkg pkg );
+
+    /**
+     * Return 'true' if 'pkg' has an RPM group tag with "Games".
+     *
+     * Older games on openSUSE still have that; modern games might or might not
+     * have an RPM group tag at all.
+     **/
+    bool hasGamesRpmGroup( ZyppPkg pkg ) const;
+
+    /**
+     * Check the GUI/UI toolkit(s) and set the internal fields
      * accordingly.
      **/
-    void checkAppToolkit( ZyppObj obj );
+    void checkToolkit( ZyppPkg pkg );
 
     /**
      * Check 'capabilites' (requires or provides) for a match of 'regExp'.
@@ -167,6 +208,7 @@ protected:
     bool    _isApp:1;
     bool    _isDesktopApp:1;
     bool    _isLib:1;
+    bool    _isGame:1;
 
     // Common GUI toolkits
 
@@ -186,6 +228,10 @@ protected:
     bool    _usesSdl:1;
     bool    _usesOpenGl:1;
     bool    _usesX11:1;
+
+    // Text based
+
+    bool    _usesNCurses:1;
 
 
     // Larger members, intentionally kept separate from the booleans so the

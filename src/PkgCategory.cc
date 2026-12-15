@@ -33,6 +33,7 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     _isApp        ( false ),
     _isDesktopApp ( false ),
     _isLib        ( false ),
+    _isGame       ( false ),
 
     _usesQt       ( false ),
     _usesKde      ( false ),
@@ -46,6 +47,7 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     _usesSdl      ( false ),
     _usesOpenGl   ( false ),
     _usesX11      ( false ),
+    _usesNCurses  ( false ),
 
     _qtMajorVersion ( -1 ),
     _kdeMajorVersion( -1 ),
@@ -55,8 +57,12 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     if ( ! sel )
         return;
 
+    ZyppPkg pkg = tryCastToZyppPkg( sel->theObj() );
+
+    if ( ! pkg )
+        return;
+
     _name = fromUTF8( sel->name() );
-    ZyppObj obj = sel->theObj();
 
     if ( isLibPkg( _name ) )
         return;
@@ -64,21 +70,31 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     if ( isKnownNonApp( _name ) )
         return;
 
-    checkApp( obj );
-    checkAppToolkit( obj );
+    checkApp( pkg );
+    checkGame( pkg );
+    checkToolkit( pkg );
 }
 
 
 bool
-PkgCategory::checkApp( ZyppObj obj )
+PkgCategory::checkApp( ZyppPkg pkg )
 {
-    _isApp = providesApplication( obj );
+    _isApp = providesApplication( pkg );
 
     static const QRegularExpression desktopAppRegExp ( "application\\(.*\\.desktop\\)" );
-    Capabilities provides = obj->dep_provides();
+    Capabilities provides = pkg->dep_provides();
     _isDesktopApp = hasCapability( provides, desktopAppRegExp );
 
     return _isApp || _isDesktopApp;
+}
+
+
+bool
+PkgCategory::checkGame( ZyppPkg pkg )
+{
+    _isGame = hasGamesRpmGroup( pkg );
+
+    return _isGame;
 }
 
 
@@ -93,25 +109,40 @@ PkgCategory::isLibPkg( const QString & name )
 
 
 bool
-PkgCategory::providesApplication( ZyppObj obj ) const
+PkgCategory::providesApplication( ZyppPkg pkg ) const
 {
-    if ( ! obj )
+    if ( ! pkg )
         return false;
 
     // We might need this very often, and it won't ever change, so cache it in a static const.
     static const zypp::IdString applicationToken( "application()" );
 
     // Taken from <zypp/sat/Solvable.h>
-    Capability capApp = obj->dep_provides().findFirstMatch( Capability( applicationToken.id() ) );
+    Capability capApp = pkg->dep_provides().findFirstMatch( Capability( applicationToken.id() ) );
 
     return ! capApp.empty();
 }
 
 
-void
-PkgCategory::checkAppToolkit( ZyppObj obj )
+bool
+PkgCategory::hasGamesRpmGroup( ZyppPkg pkg ) const
 {
-    Capabilities depRequires = obj->dep_requires(); // 'requires' is a reserved word in C++20
+    if ( ! pkg )
+        return false;
+
+    QString rpmGroup = fromUTF8( pkg->group() );
+
+    return rpmGroup.startsWith( "Amusements/Games", Qt::CaseInsensitive );
+}
+
+
+void
+PkgCategory::checkToolkit( ZyppPkg pkg )
+{
+    if ( ! pkg )
+        return;
+
+    Capabilities depRequires = pkg->dep_requires(); // 'requires' is a reserved word in C++20
 
     // Regexps. Note that capture group #0 is the entire match.
     // #1 is the first (...) expression.
@@ -136,6 +167,7 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     static const QRegularExpression sdlRegExp     ( "^libSDL(\\d*).*"             );
     static const QRegularExpression openGlRegExp  ( "^lib(OpenGL|GL|GLX)\\.so.*"  );
     static const QRegularExpression x11RegExp     ( "^libX11\\.so.*"              );
+    static const QRegularExpression nCursesRegExp ( "^libncurses.?\\.so.*"        );
 
     _usesKde = hasCapability( depRequires, kdeRegExp, 1, &_kdeMajorVersion );
 
@@ -168,6 +200,7 @@ PkgCategory::checkAppToolkit( ZyppObj obj )
     _usesSdl      = hasCapability( depRequires, sdlRegExp, 1, &_sdlMajorVersion );
     _usesOpenGl   = hasCapability( depRequires, openGlRegExp   );
     _usesX11      = hasCapability( depRequires, x11RegExp      );
+    _usesNCurses  = hasCapability( depRequires, nCursesRegExp  );
 }
 
 
@@ -275,11 +308,21 @@ PkgCategory::categories() const
     }
 #endif
 
-    if ( isApp() || isDesktopApp() )
+    if ( isApp() || isDesktopApp() || isGame() )
     {
-        if      ( isGuiApp()     )  cat << _( "GUI App"     );
-        else if ( isDesktopApp() )  cat << _( "Desktop App" );
-        else if ( isApp()        )  cat << _( "App"         );
+        if ( isGame() )
+        {
+            if      ( isGraphicsGame() )  cat << _( "Graphics Game"  );
+            else if ( isTextModeGame() )  cat << _( "Text Mode Game" );
+            else if ( isDesktopApp()   )  cat << _( "Game"           );
+        }
+        else // ! isGame()
+        {
+            if      ( isGuiApp()     )  cat << _( "GUI App"     );
+            else if ( isDesktopApp() )  cat << _( "Desktop App" );
+            else if ( isTuiApp()     )  cat << _( "TUI App"     );
+            else if ( isApp()        )  cat << _( "App"         );
+        }
 
         // The toolkit names are intentionally not translated.
 
@@ -315,6 +358,13 @@ PkgCategory::categories() const
              usesX11() )
         {
             cat << "libX11";
+        }
+
+        if ( ! usesGuiToolkit()       &&
+             ! usesLowLevelGraphics() &&
+             usesNCurses() )
+        {
+            cat << "NCurses";
         }
     }
 
