@@ -30,8 +30,13 @@
 #endif
 
 
-YQPkgSecondaryFilterView::YQPkgSecondaryFilterView( QWidget * parent )
-    : QWidget( parent )
+YQPkgSecondaryFilterView::YQPkgSecondaryFilterView( QWidget * parent ):
+    QWidget( parent ),
+    _allPackages(0),
+    _installedPackages(0),
+    _notInstalledPackages(0),
+    _searchFilterView(0),
+    _statusFilterView(0)
 {
 }
 
@@ -62,50 +67,77 @@ void YQPkgSecondaryFilterView::layoutSplitter( QWidget * primaryWidget )
 QWidget *
 YQPkgSecondaryFilterView::layoutSecondaryFilters( QWidget * parent )
 {
-    QWidget * vbox = new QWidget( parent );
-    CHECK_NEW( vbox );
+    QWidget * _secondaryFiltersPane = new QWidget( parent );
+    CHECK_NEW( _secondaryFiltersPane );
 
     QVBoxLayout * layout = new QVBoxLayout();
     CHECK_NEW( layout );
 
-    vbox->setLayout( layout );
+    _secondaryFiltersPane->setLayout( layout );
     layout->setContentsMargins( 0, 15, 0, 0 ); // left / top / right / bottom
 
     // Translators: This is a combo box where the user can apply a secondary filter
     // in addition to the primary filter by repository.
 
-    _secondaryFilters = new QY2ComboTabWidget( _( "&Secondary Filter:" ));
-    CHECK_NEW( _secondaryFilters );
-    layout->addWidget( _secondaryFilters );
+    _secondaryFiltersCombo = new QY2ComboTabWidget( _( "&Secondary Filter:" ));
+    CHECK_NEW( _secondaryFiltersCombo );
+    layout->addWidget( _secondaryFiltersCombo );
+    addSecondaryFilters();
+
+    connect( _secondaryFiltersCombo, SIGNAL( currentChanged( QWidget * ) ),
+             this,                            SLOT  ( filter()                    ) );
+
+    return _secondaryFiltersCombo;
+}
 
 
-    //
-    // All Packages
-    //
+void
+YQPkgSecondaryFilterView::addSecondaryFilters()
+{
+    addAllPackagesFilter();
+    addInstalledPackagesFilter();
+    addNotInstalledPackagesFilter();
+    addSearchFilterView();
+    addStatusFilterView();
+}
 
+
+QWidget *
+YQPkgSecondaryFilterView::addAllPackagesFilter()
+{
     _allPackages = new QWidget( this );
     CHECK_NEW( _allPackages );
-    _secondaryFilters->addEmptyPage( _( "All Packages" ), _allPackages );
+    _secondaryFiltersCombo->addEmptyPage( _( "All Packages" ), _allPackages );
+
+    return _allPackages;
+}
 
 
-    //
-    // Installed Packages
-    //
-
+QWidget *
+YQPkgSecondaryFilterView::addInstalledPackagesFilter()
+{
     _installedPackages = new QWidget( this );
     CHECK_NEW( _installedPackages );
-    _secondaryFilters->addEmptyPage( _( "Installed Packages" ), _installedPackages );
+    _secondaryFiltersCombo->addEmptyPage( _( "Installed Packages" ), _installedPackages );
+
+    return _installedPackages;
+}
 
 
-    //
-    // Not Installed Packages
-    //
-
+QWidget *
+YQPkgSecondaryFilterView::addNotInstalledPackagesFilter()
+{
     _notInstalledPackages = new QWidget( this );
     CHECK_NEW( _notInstalledPackages );
-    _secondaryFilters->addEmptyPage( _( "Not Installed Packages" ), _notInstalledPackages );
+    _secondaryFiltersCombo->addEmptyPage( _( "Not Installed Packages" ), _notInstalledPackages );
+
+    return _notInstalledPackages;
+}
 
 
+QWidget *
+YQPkgSecondaryFilterView::addSearchFilterView()
+{
     //
     // Package search view
     // (only with the basic search fields to save some screen space)
@@ -113,33 +145,32 @@ YQPkgSecondaryFilterView::layoutSecondaryFilters( QWidget * parent )
 
     _searchFilterView = new YQPkgSearchFilterView( this, YQPkgSearchFilterView::BasicSearchFields );
     CHECK_NEW( _searchFilterView );
-    _secondaryFilters->addPage( _( "Search" ), _searchFilterView );
+    _secondaryFiltersCombo->addPage( _( "Search" ), _searchFilterView );
 
     connect( _searchFilterView, SIGNAL( filterStart() ),
              this,              SLOT  ( filter()      ) );
 
-    connect( _secondaryFilters, SIGNAL( currentChanged( QWidget * ) ),
-             this,              SLOT  ( filter()                    ) );
+    return _searchFilterView;
+}
 
 
-    //
-    // Status filter view
-    //
-
-    _statusFilterView = new YQPkgStatusFilterView( parent );
+QWidget *
+YQPkgSecondaryFilterView::addStatusFilterView()
+{
+    _statusFilterView = new YQPkgStatusFilterView( this );
     CHECK_NEW( _statusFilterView );
 
-    _secondaryFilters->addPage( _( "Status" ), _statusFilterView );
-    // Collapse the secondary filters whenever "All Packages" is selected
+    _secondaryFiltersCombo->addPage( _( "Status" ), _statusFilterView );
 
     connect( _statusFilterView, SIGNAL( filterStart() ),
              this,              SLOT  ( filter()      ) );
 
-    return _secondaryFilters;
+    return _statusFilterView;
 }
 
 
-void YQPkgSecondaryFilterView::connectFilter( QWidget * filterWidget )
+void
+YQPkgSecondaryFilterView::connectFilter( QWidget * filterWidget )
 {
     // Directly propagate signals filterStart() and filterFinished()
     // from the primary filter to the outside
@@ -160,14 +191,16 @@ void YQPkgSecondaryFilterView::connectFilter( QWidget * filterWidget )
 }
 
 
-void YQPkgSecondaryFilterView::showFilter( QWidget * newFilter )
+void
+YQPkgSecondaryFilterView::showFilter( QWidget * newFilter )
 {
     if ( newFilter == this )
         filter();
 }
 
 
-void YQPkgSecondaryFilterView::filter()
+void
+YQPkgSecondaryFilterView::filter()
 {
 #if VERBOSE_FILTER_VIEWS
     logVerbose() << metaObject()->className() << ": Filtering" << endl;
@@ -177,16 +210,18 @@ void YQPkgSecondaryFilterView::filter()
 }
 
 
-void YQPkgSecondaryFilterView::primaryFilterMatch( ZyppSel selectable,
-                                                   ZyppPkg pkg )
+void
+YQPkgSecondaryFilterView::primaryFilterMatch( ZyppSel selectable,
+                                              ZyppPkg pkg )
 {
     if ( secondaryFilterMatch( selectable, pkg ) )
         emit filterMatch( selectable, pkg );
 }
 
 
-void YQPkgSecondaryFilterView::primaryFilterNearMatch( ZyppSel  selectable,
-                                                       ZyppPkg  pkg )
+void
+YQPkgSecondaryFilterView::primaryFilterNearMatch( ZyppSel  selectable,
+                                                  ZyppPkg  pkg )
 {
     if ( secondaryFilterMatch( selectable, pkg ) )
         emit filterNearMatch( selectable, pkg );
@@ -198,6 +233,9 @@ YQPkgSecondaryFilterView::secondaryFilterMatch( ZyppSel selectable,
                                                 ZyppPkg pkg )
 {
     QWidget * page = currentPage();
+
+    if ( page == 0 )
+        return true;
 
     if ( page == _allPackages )
     {

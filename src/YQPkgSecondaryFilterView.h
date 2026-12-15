@@ -128,7 +128,7 @@ protected:
     /**
      * Return the current page.
      **/
-    QWidget * currentPage() const { return _secondaryFilters->currentPage(); }
+    QWidget * currentPage() const { return _secondaryFiltersCombo->currentPage(); }
 
     /**
      * Check if 'selectable' is installed.
@@ -136,9 +136,20 @@ protected:
     bool isInstalled( ZyppSel selectable ) const;
 
     /**
-     * Widget layout for the secondary filters
+     * Widget layout for the secondary filters.
      **/
     QWidget * layoutSecondaryFilters( QWidget * parent );
+
+    /**
+     * Add the secondary filters. Derived classes can override this.
+     **/
+    virtual void addSecondaryFilters();
+
+    QWidget * addAllPackagesFilter();
+    QWidget * addInstalledPackagesFilter();
+    QWidget * addNotInstalledPackagesFilter();
+    QWidget * addSearchFilterView();
+    QWidget * addStatusFilterView();
 
     /**
      * Check if pkg matches the the currently selected secondary filter
@@ -156,12 +167,13 @@ protected:
 
     // Data members
 
-    QY2ComboTabWidget *     _secondaryFilters;
-    QWidget *               _allPackages;
-    QWidget *               _installedPackages;
-    QWidget *               _notInstalledPackages;
-    YQPkgSearchFilterView * _searchFilterView;
-    YQPkgStatusFilterView * _statusFilterView;
+    QY2ComboTabWidget *     _secondaryFiltersCombo;
+    QWidget *               _secondaryFiltersPane;
+    QWidget *                   _allPackages;
+    QWidget *                   _installedPackages;
+    QWidget *                   _notInstalledPackages;
+    YQPkgSearchFilterView *     _searchFilterView;
+    YQPkgStatusFilterView *     _statusFilterView;
 };
 
 
