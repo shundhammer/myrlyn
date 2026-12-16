@@ -30,10 +30,19 @@ class PkgCategory
 public:
 
     /**
-     * Constructor.
+     * Default constructor.
+     * This creates an invalid PkgCategory.
+     **/
+    PkgCategory();
+    
+    /**
+     * Constructor from a Zypp selectable.
      **/
     PkgCategory( ZyppSel selectable );
 
+
+    bool    isValid()      const  { return _isValid;         }
+    
     bool    isApp()        const  { return _isApp;           }
     bool    isDesktopApp() const  { return _isDesktopApp;    }
     bool    isLib()        const  { return _isLib;           }
@@ -137,6 +146,11 @@ public:
 protected:
 
     /**
+     * Common initialization for all members.
+     **/
+    void init();
+
+    /**
      * Return 'true' if 'pkg' provides 'application()' or
      * 'application(*.desktop) and set _isApp and _isDesktopApp accordingly.
      **/
@@ -202,6 +216,8 @@ protected:
     // Data members
     //
     // This is optimized for a small memory footprint.
+
+    bool    _isValid:1;
 
     bool    _isApp:1;
     bool    _isDesktopApp:1;

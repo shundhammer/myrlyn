@@ -91,9 +91,9 @@ YQPkgAppFilterView::primaryFilter()
           ++it )
     {
         ZyppSel sel = *it;
-        const PkgCategory * cat = _pkgCategoryCache.category( sel );
+        PkgCategory pkgCategory = _pkgCategoryCache.category( sel );
 
-        if ( cat )
+        if ( pkgCategory.isApp() || pkgCategory.isGame() )
         {
             emit primaryFilterMatch( sel, tryCastToZyppPkg( sel->theObj() ) );
             count++;

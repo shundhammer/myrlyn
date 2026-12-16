@@ -29,31 +29,10 @@ using zypp::Capability;
 using zypp::Capabilities;
 
 
-PkgCategory::PkgCategory( ZyppSel sel ):
-    _isApp        ( false ),
-    _isDesktopApp ( false ),
-    _isLib        ( false ),
-    _isGame       ( false ),
-
-    _usesQt       ( false ),
-    _usesKde      ( false ),
-    _usesGtk      ( false ),
-
-    _usesWxWidgets( false ),
-    _usesTk       ( false ),
-    _usesAthena3d ( false ),
-    _usesAthena   ( false ),
-
-    _usesSdl      ( false ),
-    _usesOpenGl   ( false ),
-    _usesX11      ( false ),
-    _usesNCurses  ( false ),
-
-    _qtMajorVersion ( -1 ),
-    _kdeMajorVersion( -1 ),
-    _gtkMajorVersion( -1 ),
-    _sdlMajorVersion( -1 )
+PkgCategory::PkgCategory( ZyppSel sel )
 {
+    init();
+    
     if ( ! sel )
         return;
 
@@ -62,6 +41,7 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     if ( ! pkg )
         return;
 
+    _isValid = true;
     QString name = fromUTF8( sel->name() );
 
     if ( isLibPkg( name ) )
@@ -73,6 +53,44 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     checkApp( pkg );
     checkGame( pkg );
     checkToolkit( pkg );
+}
+
+
+PkgCategory::PkgCategory()
+{
+    init();
+}
+
+
+void
+PkgCategory::init()
+{
+    _isValid       = false;
+    
+    _isApp         = false;
+    _isDesktopApp  = false;
+    _isLib         = false;
+    _isGame        = false;
+
+    _usesQt        = false;
+    _usesKde       = false;
+    _usesGtk       = false;
+    _usesWxWidgets = false;
+
+    _usesTk        = false;
+    _usesAthena3d  = false;
+    _usesAthena    = false;
+
+    _usesSdl       = false;
+    _usesOpenGl    = false;
+    _usesX11       = false;
+
+    _usesNCurses   = false;
+
+    _qtMajorVersion  = -1;
+    _kdeMajorVersion = -1;
+    _gtkMajorVersion = -1;
+    _sdlMajorVersion = -1;
 }
 
 
