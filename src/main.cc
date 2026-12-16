@@ -59,6 +59,7 @@ void usage()
 	 << "  --fake-summary\n"
 	 << "  --fake-translations  (\"xixoxixoxixo\" everywhere)\n"
          << "  --slow-repo-refresh\n"
+         << "  --slow-app-cache\n"
 	 << "\n"
 	 << std::endl;
 
@@ -147,6 +148,7 @@ parseCommandLineOptions( QStringList & argList )
     if ( commandLineSwitch( "--fake-summary",        "",   argList ) ) optFlags |= OptFakeSummary;
     if ( commandLineSwitch( "--fake-translations",   "",   argList ) ) Translator::useFakeTranslations();
     if ( commandLineSwitch( "--slow-repo-refresh",   "",   argList ) ) optFlags |= OptSlowRepoRefresh;
+    if ( commandLineSwitch( "--slow-app-cache",      "",   argList ) ) optFlags |= OptSlowAppCache;
     if ( commandLineSwitch( "--help",                "-h", argList ) ) usage(); // this will exit
 
     QString zyppHistFile = commandLineOptionWithArg( "--zypp-history", "-z", argList );

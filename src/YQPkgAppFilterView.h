@@ -1,0 +1,102 @@
+/*  ---------------------------------------------------------
+               __  __            _
+              |  \/  |_   _ _ __| |_   _ _ __
+              | |\/| | | | | '__| | | | | '_ \
+              | |  | | |_| | |  | | |_| | | | |
+              |_|  |_|\__, |_|  |_|\__, |_| |_|
+                      |___/        |___/
+    ---------------------------------------------------------
+
+    Project:  Myrlyn Package Manager GUI
+    Copyright (c) 2026 Stefan Hundhammer <Stefan.Hundhammer@gmx.de>
+    License:  GPL V2 - See file LICENSE for details.
+
+ */
+
+
+#ifndef YQPkgAppFilterView_h
+#define YQPkgAppFilterView_h
+
+
+#include "YQPkgSecondaryFilterView.h"
+#include "PkgCategoryCache.h"
+
+
+class QLayout;
+class QPushButton;
+class QWidget;
+class ProgressDialog;
+
+
+class YQPkgAppFilterView : public YQPkgSecondaryFilterView
+{
+    Q_OBJECT
+
+public:
+
+    /**
+     * Constructor
+     **/
+    YQPkgAppFilterView( QWidget * parent );
+
+    /**
+     * Destructor
+     **/
+    virtual ~YQPkgAppFilterView();
+
+
+protected slots:
+
+    // DEBUG
+    void doSomething();
+    // DEBUG
+
+    /**
+     * Show progress while updating the package category cache.
+     **/
+    void preloadCacheProgress( int percent );
+
+
+protected:
+
+    /**
+     * The actual filter method: Find the packages that belong to this repo.
+     **/
+    virtual void primaryFilter();
+
+    /**
+     * Add the secondary filters.
+     * Reimplemented from YQPkgSecondaryFilterView.
+     **/
+    virtual void addSecondaryFilters() override;
+
+    /**
+     * Lazy init the first time showFilter() is called.
+     * Reimplemented from YQPkgSecondaryFilterView.
+     **/
+    virtual void lazyInit() override;
+
+    /**
+     * Create the widgets for the primary filter pane.
+     **/
+    void layoutPrimaryFilter();
+
+    /**
+     * Preload the package category cache from the zypp pool and show a
+     * progress dialog if this takes longer than a few seconds.
+     **/
+    void preloadPkgCategoryCache();
+
+
+    // Data members
+
+    QWidget          * _primaryFilterPane;
+    QVBoxLayout      * _outerLayout;
+    ProgressDialog   * _cacheProgressDialog;
+
+    PkgCategoryCache   _pkgCategoryCache;
+};
+
+
+
+#endif // ifndef YQPkgAppFilterView_h

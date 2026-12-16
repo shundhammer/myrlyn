@@ -32,6 +32,7 @@
 
 YQPkgSecondaryFilterView::YQPkgSecondaryFilterView( QWidget * parent ):
     QWidget( parent ),
+    _lazyInitDone( false ),
     _allPackages(0),
     _installedPackages(0),
     _notInstalledPackages(0),
@@ -85,7 +86,7 @@ YQPkgSecondaryFilterView::layoutSecondaryFilters( QWidget * parent )
     addSecondaryFilters();
 
     connect( _secondaryFiltersCombo, SIGNAL( currentChanged( QWidget * ) ),
-             this,                            SLOT  ( filter()                    ) );
+             this,                   SLOT  ( filter()                    ) );
 
     return _secondaryFiltersCombo;
 }
@@ -181,6 +182,13 @@ YQPkgSecondaryFilterView::connectFilter( QWidget * filterWidget )
     connect( filterWidget, SIGNAL( filterFinished() ),
              this,         SIGNAL( filterFinished() ) );
 
+    connectSecondaryFilters( filterWidget );
+}
+
+
+void
+YQPkgSecondaryFilterView::connectSecondaryFilters( QWidget * filterWidget )
+{
     // Redirect filterMatch() and filterNearMatch() signals to the secondary filter
 
     connect( filterWidget, SIGNAL( filterMatch             ( ZyppSel, ZyppPkg ) ),
@@ -195,7 +203,15 @@ void
 YQPkgSecondaryFilterView::showFilter( QWidget * newFilter )
 {
     if ( newFilter == this )
+    {
+        if ( ! _lazyInitDone )
+        {
+            lazyInit();
+            _lazyInitDone = true;
+        }
+
         filter();
+    }
 }
 
 

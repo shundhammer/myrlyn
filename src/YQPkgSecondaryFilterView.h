@@ -56,11 +56,6 @@ public:
      */
     void layoutSplitter( QWidget * primaryWidget );
 
-    /**
-     * Connect the filter...() signals from 'filterWidget' to this class.
-     **/
-    void connectFilter( QWidget * filterWidget );
-
 
 signals:
 
@@ -126,6 +121,17 @@ protected slots:
 protected:
 
     /**
+     * Connect the filter...() signals from 'filterWidget' to this class.
+     **/
+    void connectFilter( QWidget * filterWidget );
+
+    /**
+     * Connect the secondary filters to this class.
+     * This is included in connectFilter() above.
+     **/
+    void connectSecondaryFilters( QWidget * filterWidget );
+
+    /**
      * Return the current page.
      **/
     QWidget * currentPage() const { return _secondaryFiltersCombo->currentPage(); }
@@ -164,11 +170,21 @@ protected:
      **/
     virtual void primaryFilter() = 0;
 
+    /**
+     * Lazy initialization that is executed the first time showFilter() is
+     * called.
+     **/
+    virtual void lazyInit() {}
+
 
     // Data members
 
+    bool                    _lazyInitDone;
     QY2ComboTabWidget *     _secondaryFiltersCombo;
     QWidget *               _secondaryFiltersPane;
+
+    // Secondary filters
+
     QWidget *                   _allPackages;
     QWidget *                   _installedPackages;
     QWidget *                   _notInstalledPackages;

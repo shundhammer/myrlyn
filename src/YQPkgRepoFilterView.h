@@ -79,7 +79,7 @@ protected:
 
     // Data members
 
-    QWidget       * _primaryFilter;
+    QWidget       * _primaryFilterPane;
     QVBoxLayout   * _outerLayout;
     YQPkgRepoList * _repoList;
     QPushButton   * _protectAllButton;

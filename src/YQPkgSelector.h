@@ -31,14 +31,15 @@ class QProcessEnvironment;
 class QPushButton;
 class QTabWidget;
 
+class YQPkgAppFilterView;
 class YQPkgChangeLogView;
+class YQPkgClassificationFilterView;
 class YQPkgDependenciesView;
 class YQPkgDescriptionView;
 class YQPkgFileListView;
 class YQPkgFilterTab;
 class YQPkgLangList;
 class YQPkgList;
-class YQPkgClassificationFilterView;
 class YQPkgPatchFilterView;
 class YQPkgPatternList;
 class YQPkgRepoFilterView;
@@ -332,6 +333,7 @@ protected:
     void createRpmGroupsFilterView();
     void createServiceFilterView();
     void createPatternsFilterView();
+    void createAppFilterView();
     void createPkgClassificationFilterView();
     void createLanguagesFilterView();
     void createStatusFilterView();
@@ -370,7 +372,7 @@ protected:
      **/
     void connectFilter( QWidget *       filter,
                         QWidget *       pkgList,
-                        bool            hasUpdateSignal = true );
+                        bool            hasUpdateSignal = false );
 
     /**
      * Connect the patch filter view. Caution: Possible bootstrap problem!
@@ -445,6 +447,7 @@ protected:
     YQPkgRepoFilterView *               _repoFilterView;
     YQPkgRpmGroupsFilterView *          _rpmGroupsFilterView;
     YQPkgServiceFilterView *            _serviceFilterView;
+    YQPkgAppFilterView *                _appFilterView;
     YQPkgClassificationFilterView *     _pkgClassificationFilterView;
     YQPkgPatternList *                  _patternList;
     YQPkgStatusFilterView *             _statusFilterView;

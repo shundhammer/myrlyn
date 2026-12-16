@@ -54,6 +54,7 @@
 #include "ZyppHistory.h"
 #include "ZyppHistoryBrowser.h"
 #include "ZyppHistoryParser.h"
+#include "YQPkgAppFilterView.h"
 #include "YQPkgChangeLogView.h"
 #include "YQPkgChangesDialog.h"
 #include "YQPkgClassificationFilterView.h"
@@ -116,6 +117,7 @@ YQPkgSelector::YQPkgSelector( QWidget * parent )
     , _repoFilterView(0)
     , _rpmGroupsFilterView(0)
     , _serviceFilterView(0)
+    , _appFilterView(0)
     , _pkgClassificationFilterView(0)
     , _patternList(0)
     , _statusFilterView(0)
@@ -207,6 +209,7 @@ void YQPkgSelector::showFallbackPages()
         if ( _updatesFilterView ) _filters->showPage( _updatesFilterView );
         if ( _repoFilterView    ) _filters->showPage( _repoFilterView    );
         if ( _patternList       ) _filters->showPage( _patternList       );
+        if ( _appFilterView     ) _filters->showPage( _appFilterView     );
         if ( _statusFilterView  ) _filters->showPage( _statusFilterView  );
     }
 
@@ -308,6 +311,7 @@ void YQPkgSelector::createFilterViews()
     createRepoFilterView();
     createServiceFilterView();        // Only if services available
     createPatternsFilterView();
+    createAppFilterView();
 
     // Not visible by default
 
@@ -399,6 +403,16 @@ void YQPkgSelector::createPatternsFilterView()
         _filters->addPage( _( "Pa&tterns" ), _patternList,
                            "patterns", Qt::CTRL | Qt::SHIFT | Qt::Key_T );
     }
+}
+
+
+void YQPkgSelector::createAppFilterView()
+{
+    _appFilterView = new YQPkgAppFilterView( this );
+    CHECK_NEW( _appFilterView );
+
+    _filters->addPage( _( "App &Explorer" ), _appFilterView,
+                       "app-explorer", Qt::CTRL | Qt::SHIFT | Qt::Key_E );
 }
 
 
@@ -1004,15 +1018,16 @@ YQPkgSelector::connectFilter( QWidget * filter,
 void
 YQPkgSelector::makeConnections()
 {
-    connectFilter( _searchFilterView,            _pkgList, false );
-    connectFilter( _updatesFilterView,           _pkgList, false );
-    connectFilter( _repoFilterView,              _pkgList, false );
-    connectFilter( _rpmGroupsFilterView,         _pkgList, false );
-    connectFilter( _serviceFilterView,           _pkgList, false );
-    connectFilter( _patternList,                 _pkgList );
-    connectFilter( _pkgClassificationFilterView, _pkgList, false );
-    connectFilter( _langList,                    _pkgList );
-    connectFilter( _statusFilterView,            _pkgList, false );
+    connectFilter( _searchFilterView,            _pkgList );
+    connectFilter( _updatesFilterView,           _pkgList );
+    connectFilter( _repoFilterView,              _pkgList );
+    connectFilter( _rpmGroupsFilterView,         _pkgList );
+    connectFilter( _serviceFilterView,           _pkgList );
+    connectFilter( _patternList,                 _pkgList, true );  // hasUpdateSignal
+    connectFilter( _appFilterView,               _pkgList );
+    connectFilter( _pkgClassificationFilterView, _pkgList );
+    connectFilter( _langList,                    _pkgList, true );  // hasUpdateSignal
+    connectFilter( _statusFilterView,            _pkgList );
 
     connectPatchFilterView();
     connectPatternList();

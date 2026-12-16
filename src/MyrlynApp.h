@@ -50,7 +50,8 @@ enum MyrlynAppOption
     OptFakeRoot         = 0x0100,
     OptFakeCommit       = 0x0200,
     OptFakeSummary      = 0x0400,
-    OptSlowRepoRefresh  = 0x0800
+    OptSlowRepoRefresh  = 0x0800,
+    OptSlowAppCache     = 0x1000
 };
 
 // See https://doc.qt.io/qt-5/qflags.html

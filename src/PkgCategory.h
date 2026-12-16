@@ -34,8 +34,6 @@ public:
      **/
     PkgCategory( ZyppSel selectable );
 
-    QString name()         const  { return _name;            }
-
     bool    isApp()        const  { return _isApp;           }
     bool    isDesktopApp() const  { return _isDesktopApp;    }
     bool    isLib()        const  { return _isLib;           }
@@ -244,8 +242,6 @@ protected:
     int8_t  _kdeMajorVersion;
     int8_t  _gtkMajorVersion;
     int8_t  _sdlMajorVersion;
-
-    QString _name;
 
 };  // class PkgCategory
 

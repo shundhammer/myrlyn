@@ -29,6 +29,7 @@ set( SOURCES
   KeyRingCallbacks.cc
   MainWindow.cc
   PkgCategory.cc
+  PkgCategoryCache.cc
   PkgCommitCallbacks.cc
   PkgCommitPage.cc
   PkgTasks.cc
@@ -58,6 +59,7 @@ set( SOURCES
   YQPkgSelectorBase.cc
   YQPkgSelectorHelp.cc
 
+  YQPkgAppFilterView.cc
   YQPkgChangeLogView.cc
   YQPkgChangesDialog.cc
   YQPkgClassificationFilterView.cc

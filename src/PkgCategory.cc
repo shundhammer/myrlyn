@@ -62,12 +62,12 @@ PkgCategory::PkgCategory( ZyppSel sel ):
     if ( ! pkg )
         return;
 
-    _name = fromUTF8( sel->name() );
+    QString name = fromUTF8( sel->name() );
 
-    if ( isLibPkg( _name ) )
+    if ( isLibPkg( name ) )
         return;
 
-    if ( isKnownNonApp( _name ) )
+    if ( isKnownNonApp( name ) )
         return;
 
     checkApp( pkg );

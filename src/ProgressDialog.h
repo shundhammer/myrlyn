@@ -82,15 +82,15 @@ public:
      * events in a local event loop to make sure to update the display. Return
      * 'false' otherwise.
      *
-     * This is only done once so the use can use the "Close" button and it
+     * This is only done once so the user can use the "Close" button and it
      * doesn't keep popping up again with the next update of the progress bar.
      *
-     * The idea behind showing the dialog only oncd is to prevent very short
+     * The idea behind showing the dialog only once is to prevent very short
      * pop-ups that are opened and then immediately closed again; this is
      * irritating to the user.
      *
      * Remember that there is also QWidget::show() (to show the dialog
-     * unconnditionaly) and QWidget::hide().
+     * unconditionaly) and QWidget::hide().
      **/
     bool showDelayed( int delayMillisec );
 
