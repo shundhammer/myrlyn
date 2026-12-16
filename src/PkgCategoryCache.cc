@@ -59,8 +59,6 @@ PkgCategoryCache::category( ZyppSel sel )
 void
 PkgCategoryCache::clear()
 {
-    logDebug() << "Clearing PkgCategoryCache" << endl;
-
     _cache.clear();
 }
 
