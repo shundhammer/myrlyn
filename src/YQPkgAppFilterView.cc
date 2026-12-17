@@ -79,39 +79,6 @@ YQPkgAppFilterView::addSecondaryFilters()
     addSearchFilterView();
 }
 
-
-void
-YQPkgAppFilterView::primaryFilter()
-{
-    emit filterStart();
-    int count = 0;
-
-    for ( ZyppPoolIterator it = zyppPkgBegin();
-          it != zyppPkgEnd();
-          ++it )
-    {
-        ZyppSel sel = *it;
-        PkgCategory pkgCategory = _pkgCategoryCache.category( sel );
-
-        if ( pkgCategory.isApp() || pkgCategory.isGame() )
-        {
-            emit primaryFilterMatch( sel, tryCastToZyppPkg( sel->theObj() ) );
-            count++;
-        }
-    }
-
-    logDebug() << count << " results" << endl;
-
-    emit filterFinished();
-}
-
-
-void YQPkgAppFilterView::doSomething()
-{
-    logInfo() << endl;
-}
-
-
 void
 YQPkgAppFilterView::lazyInit()
 {
@@ -153,3 +120,50 @@ YQPkgAppFilterView::preloadCacheProgress( int percent )
                                          500 ); //millisec
     }
 }
+
+
+void
+YQPkgAppFilterView::primaryFilter()
+{
+    emit filterStart();
+    int count = 0;
+
+    for ( ZyppPoolIterator it = zyppPkgBegin();
+          it != zyppPkgEnd();
+          ++it )
+    {
+        ZyppSel sel = *it;
+
+        if ( matchesPrimaryFilter( sel ) )
+        {
+            emit primaryFilterMatch( sel, tryCastToZyppPkg( sel->theObj() ) );
+            count++;
+        }
+    }
+
+    logDebug() << count << " results" << endl;
+
+    emit filterFinished();
+}
+
+
+bool
+YQPkgAppFilterView::matchesPrimaryFilter( ZyppSel sel )
+{
+    if ( sel->status() == S_Taboo )
+        return false;
+
+    PkgCategory pkgCategory = _pkgCategoryCache.category( sel );
+
+    if ( pkgCategory.isApp() || pkgCategory.isGame() )
+        return true;
+
+    return false;
+}
+
+
+void YQPkgAppFilterView::doSomething()
+{
+    logInfo() << endl;
+}
+

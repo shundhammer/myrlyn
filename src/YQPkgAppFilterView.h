@@ -60,17 +60,6 @@ protected slots:
 protected:
 
     /**
-     * The actual filter method: Find the packages that belong to this repo.
-     **/
-    virtual void primaryFilter();
-
-    /**
-     * Add the secondary filters.
-     * Reimplemented from YQPkgSecondaryFilterView.
-     **/
-    virtual void addSecondaryFilters() override;
-
-    /**
      * Lazy init the first time showFilter() is called.
      * Reimplemented from YQPkgSecondaryFilterView.
      **/
@@ -82,10 +71,27 @@ protected:
     void layoutPrimaryFilter();
 
     /**
+     * Add the secondary filters.
+     * Reimplemented from YQPkgSecondaryFilterView.
+     **/
+    virtual void addSecondaryFilters() override;
+
+    /**
      * Preload the package category cache from the zypp pool and show a
      * progress dialog if this takes longer than a few seconds.
      **/
     void preloadPkgCategoryCache();
+
+    /**
+     * The actual filter method: Iterate over the pool and find the packages
+     * that belong to this repo.
+     **/
+    virtual void primaryFilter();
+
+    /**
+     * Return 'true' if 'sel' matches the primary filter, 'false' if not.
+     **/
+    bool matchesPrimaryFilter( ZyppSel sel );
 
 
     // Data members
