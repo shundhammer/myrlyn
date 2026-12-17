@@ -45,7 +45,7 @@ YQPkgRepoList::YQPkgRepoList( QWidget * parent )
     int numCol = 0;
 
     QStringList headers;
-    headers << _( "Name"); _nameCol = numCol++;
+    headers << _( "Name" ); _nameCol = numCol++;
     setHeaderLabels( headers );
 
     header()->setSectionResizeMode( _nameCol, QHeaderView::Stretch );

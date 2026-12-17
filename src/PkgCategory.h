@@ -34,7 +34,7 @@ public:
      * This creates an invalid PkgCategory.
      **/
     PkgCategory();
-    
+
     /**
      * Constructor from a Zypp selectable.
      **/
@@ -42,7 +42,7 @@ public:
 
 
     bool    isValid()      const  { return _isValid;         }
-    
+
     bool    isApp()        const  { return _isApp;           }
     bool    isDesktopApp() const  { return _isDesktopApp;    }
     bool    isLib()        const  { return _isLib;           }
@@ -125,8 +125,17 @@ public:
         {
             return usesSdl()
                 || usesOpenGl()
-                || usesX11()
+                || usesX11Only()
                 ;
+        }
+
+    bool usesX11Only() const
+        {
+            return usesX11()
+                && ! usesGuiToolkit()
+                && ! usesSdl()
+                && ! usesOpenGl();
+
         }
 
     /**

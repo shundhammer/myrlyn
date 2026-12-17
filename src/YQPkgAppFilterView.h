@@ -24,8 +24,10 @@
 
 class QLayout;
 class QPushButton;
+class QTreeWidget;
 class QWidget;
 class ProgressDialog;
+class AppsTreeItem;
 
 
 class YQPkgAppFilterView : public YQPkgSecondaryFilterView
@@ -47,10 +49,6 @@ public:
 
 protected slots:
 
-    // DEBUG
-    void doSomething();
-    // DEBUG
-
     /**
      * Show progress while updating the package category cache.
      **/
@@ -69,6 +67,16 @@ protected:
      * Create the widgets for the primary filter pane.
      **/
     void layoutPrimaryFilter();
+
+    /**
+     * Create the apps tree widget to select a query.
+     **/
+    QTreeWidget * createAppsTree( QWidget * parent );
+
+    /**
+     * Fill the apps tree widget with items.
+     **/
+    void populateAppsTree();
 
     /**
      * Add the secondary filters.
@@ -91,18 +99,25 @@ protected:
     /**
      * Return 'true' if 'sel' matches the primary filter, 'false' if not.
      **/
-    bool matchesPrimaryFilter( ZyppSel sel );
+    bool matchesPrimaryFilter( int rawQuery, ZyppSel sel );
+
+    /**
+     * Return the currently selected item in the apps tree or 0 if nothing is
+     * selected.
+     **/
+    AppsTreeItem * selectedTreeItem() const;
+
 
 
     // Data members
 
     QWidget          * _primaryFilterPane;
     QVBoxLayout      * _outerLayout;
+    QTreeWidget      * _appsTree;
     ProgressDialog   * _cacheProgressDialog;
 
     PkgCategoryCache   _pkgCategoryCache;
 };
-
 
 
 #endif // ifndef YQPkgAppFilterView_h
