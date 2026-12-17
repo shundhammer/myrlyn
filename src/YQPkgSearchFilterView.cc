@@ -73,6 +73,10 @@ YQPkgSearchFilterView::YQPkgSearchFilterView( QWidget * parent, SearchFields sea
         _ui->searchInRecommends->hide();
         _ui->searchInProvides->hide();
         _ui->searchInFileList->hide();
+
+        // Can't hide() a QSpacerItem, so let's set the size to (0, 0)
+        _ui->searchFieldsSpacer1->changeSize( 0, 0 );
+        _ui->searchFieldsSpacer2->changeSize( 0, 0 );
     }
 
     // Set the wrench icon again to pick the correct one for a dark widget theme

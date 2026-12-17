@@ -59,7 +59,12 @@ void YQPkgSecondaryFilterView::layoutSplitter( QWidget * primaryWidget )
 
     layout->addWidget( splitter );
     splitter->addWidget( primaryWidget );
-    primaryWidget->setSizePolicy( QSizePolicy( QSizePolicy::Ignored, QSizePolicy::Expanding ) );// hor/vert
+
+    QSizePolicy sizePolicy( QSizePolicy::Ignored,             // hor
+                            QSizePolicy::MinimumExpanding );  // vert
+    sizePolicy.setHorizontalStretch( 0 );
+    sizePolicy.setVerticalStretch( 100 );
+    primaryWidget->setSizePolicy( sizePolicy );
 
     layoutSecondaryFilters( splitter );
 }
