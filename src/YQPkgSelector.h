@@ -107,6 +107,12 @@ public slots:
     void reset();
 
     /**
+     * Update the number of list items in the bottom right corner of the list
+     * (or more precisely in the top right corner of the details views tab).
+     **/
+    void updateListResultsCount();
+
+    /**
      * Start the repo configuration.
      **/
     void configRepos();
@@ -455,6 +461,7 @@ protected:
 
     // Other widgets
     YQPkgVersionsView *                 _pkgVersionsView;
+    QLabel *                            _pkgListResultsCountLabel;
     QWidget *                           _notificationsArea;
     QLabel *                            _switchToRepoLabel;
     QLabel *                            _cancelSwitchingToRepoLabel;

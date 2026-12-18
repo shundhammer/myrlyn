@@ -648,6 +648,16 @@ YQPkgSelector::layoutDetailsViews( QWidget * parent )
         connect( _pkgList,         SIGNAL( currentItemChanged  ( ZyppSel ) ),
                  pkgChangeLogView, SLOT  ( showDetailsIfVisible( ZyppSel ) ) );
     }
+
+
+    //
+    // List results count
+    //
+
+    _pkgListResultsCountLabel = new QLabel( _( "0 Results" ), this );
+    _pkgListResultsCountLabel->setAlignment( Qt::AlignRight | Qt::AlignTop );
+    _pkgListResultsCountLabel->setMargin( 4 );
+    detailsViews->setCornerWidget( _pkgListResultsCountLabel, Qt::TopRightCorner );
 }
 
 
@@ -994,11 +1004,14 @@ YQPkgSelector::connectFilter( QWidget * filter,
     connect( filter,    SIGNAL( filterFinished()  ),
              pkgList,   SLOT  ( selectSomething() ) );
 
-    connect( filter,    SIGNAL( filterFinished()       ),
-             pkgList,   SLOT  ( maybeSetFocus() ) );
+    connect( filter,    SIGNAL( filterFinished()  ),
+             pkgList,   SLOT  ( maybeSetFocus()   ) );
 
-    connect( filter,    SIGNAL( filterFinished()       ),
-             this,      SLOT  ( normalCursor() ) );
+    connect( filter,    SIGNAL( filterFinished()  ),
+             this,      SLOT  ( normalCursor()    ) );
+
+    connect( filter,    SIGNAL( filterFinished()        ),
+             this,      SLOT  ( updateListResultsCount() ) );
 
 
     if ( hasUpdateSignal && _filters->diskUsageList() )
@@ -1260,6 +1273,14 @@ YQPkgSelector::connectPatternList()
         connect( _pkgConflictDialog, SIGNAL( updatePackages()   ),
                  _patternList,       SLOT  ( updateItemStates() ) );
     }
+}
+
+
+void
+YQPkgSelector::updateListResultsCount()
+{
+    int count = _pkgList->topLevelItemCount();
+    _pkgListResultsCountLabel->setText( _( "%1 Results" ).arg( count ) );
 }
 
 
