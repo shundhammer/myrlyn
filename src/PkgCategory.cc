@@ -18,6 +18,7 @@
 #include <QtMinMax>
 
 #include "Exception.h"
+#include "GamePatterns.h"
 #include "Logger.h"
 #include "YQi18n.h"
 #include "utf8.h"
@@ -32,7 +33,7 @@ using zypp::Capabilities;
 PkgCategory::PkgCategory( ZyppSel sel )
 {
     init();
-    
+
     if ( ! sel )
         return;
 
@@ -51,7 +52,7 @@ PkgCategory::PkgCategory( ZyppSel sel )
         return;
 
     checkApp( pkg );
-    checkGame( pkg );
+    checkGame( pkg, name );
     checkToolkit( pkg );
 }
 
@@ -66,7 +67,7 @@ void
 PkgCategory::init()
 {
     _isValid       = false;
-    
+
     _isApp         = false;
     _isDesktopApp  = false;
     _isLib         = false;
@@ -108,9 +109,9 @@ PkgCategory::checkApp( ZyppPkg pkg )
 
 
 bool
-PkgCategory::checkGame( ZyppPkg pkg )
+PkgCategory::checkGame( ZyppPkg pkg, const QString & pkgName )
 {
-    _isGame = hasGamesRpmGroup( pkg );
+    _isGame = hasGamesRpmGroup( pkg ) || GamePatterns::contains( pkgName );
 
     return _isGame;
 }

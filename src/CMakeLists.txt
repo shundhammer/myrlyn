@@ -13,27 +13,27 @@ set( SOURCES
 
   main.cc
   BaseProduct.cc
-  CommunityRepos.cc
-  MyrlynApp.cc
-  Translator.cc
-  MyrlynWorkflowSteps.cc
-  MyrlynRepoManager.cc
   BusyPopup.cc
-  LicenseCache.cc
-  Logger.cc
-  LogStream.cc
+  CommunityRepos.cc
   Exception.cc
   ExpiredGpgKeyDialog.cc
   FSize.cc
+  GamePatterns.cc
   InitReposPage.cc
   KeyRingCallbacks.cc
+  LicenseCache.cc
+  LogStream.cc
+  Logger.cc
   MainWindow.cc
+  MyrlynApp.cc
+  MyrlynRepoManager.cc
+  MyrlynWorkflowSteps.cc
   PkgCategory.cc
   PkgCategoryCache.cc
   PkgCommitCallbacks.cc
   PkgCommitPage.cc
-  PkgTasks.cc
   PkgTaskListWidget.cc
+  PkgTasks.cc
   PopupLogo.cc
   ProgressDialog.cc
   RepoConfigDialog.cc
@@ -44,6 +44,7 @@ set( SOURCES
   SimpleDesktopParser.cc
   SummaryPage.cc
   SysUtil.cc
+  Translator.cc
   WindowSettings.cc
   Workflow.cc
 

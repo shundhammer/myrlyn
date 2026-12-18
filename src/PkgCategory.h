@@ -186,7 +186,7 @@ protected:
      * Return 'true' if 'pkg' has an RPM group tag with "Games"
      * and set _isGame accordingly.
      **/
-    bool checkGame( ZyppPkg pkg );
+    bool checkGame( ZyppPkg pkg, const QString & pkgName );
 
     /**
      * Return 'true' if 'pkg' has an RPM group tag with "Games".
