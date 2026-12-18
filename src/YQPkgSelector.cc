@@ -1280,7 +1280,12 @@ void
 YQPkgSelector::updateListResultsCount()
 {
     int count = _pkgList->topLevelItemCount();
-    _pkgListResultsCountLabel->setText( _( "%1 Results" ).arg( count ) );
+
+    // TO DO: Some languages have up to 5 plural forms.
+
+    _pkgListResultsCountLabel->setText( count == 1 ?
+                                        _( "1 Result" ) :
+                                        _( "%1 Results" ).arg( count ) );
 }
 
 
