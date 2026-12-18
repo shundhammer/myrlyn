@@ -107,6 +107,10 @@ protected:
      **/
     AppsTreeItem * selectedTreeItem() const;
 
+    /**
+     * Return the item's path from top to bottom.
+     **/
+    QString itemPath( QTreeWidgetItem * item ) const;
 
 
     // Data members

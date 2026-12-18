@@ -53,6 +53,10 @@
        SDL
        OpenGL
        libX11
+     Qt / KDE
+       KDE
+       Pure Qt
+     Gtk
      Text Mode
      Unknown
  **/
@@ -90,6 +94,11 @@ enum AppsTreeQuery
     AT_Games_Graphics_Sdl,
     AT_Games_Graphics_OpenGL,
     AT_Games_Graphics_libX11,
+
+    AT_Games_QtKde,
+    AT_Games_Kde,
+    AT_Games_Qt,
+    AT_Games_Gtk,
 
     AT_Games_TextMode,
     AT_Games_Unknown
@@ -290,6 +299,11 @@ YQPkgAppFilterView::populateAppsTree()
     new AppsTreeItem( graphicsGamesItem, _( "OpenGL" ), AT_Games_Graphics_OpenGL );
     new AppsTreeItem( graphicsGamesItem, _( "libX11" ), AT_Games_Graphics_libX11 );
 
+    AppsTreeItem * qtKdeGamesItem   = new AppsTreeItem( gamesItem, _( "Qt / KDE" ), AT_Games_QtKde );
+    new AppsTreeItem( qtKdeGamesItem,   _( "KDE"      ), AT_Games_Kde );
+    new AppsTreeItem( qtKdeGamesItem,   _( "Pure Qt"  ), AT_Games_Qt  );
+    new AppsTreeItem( gamesItem,        _( "Gtk"      ), AT_Games_Gtk );
+
     new AppsTreeItem( gamesItem, _( "Text Mode" ), AT_Games_TextMode );
     new AppsTreeItem( gamesItem, _( "Unknown"   ), AT_Games_Unknown  );
 }
@@ -332,10 +346,34 @@ YQPkgAppFilterView::primaryFilter()
         }
     }
 
-    logDebug() << "Query for \"" << item->text( NameCol ) << "\": "
+    logDebug() << "Query for \"" << itemPath( item ) << "\": "
                << count << " results" << endl;
 
     emit filterFinished();
+}
+
+
+QString
+YQPkgAppFilterView::itemPath( QTreeWidgetItem * item ) const
+{
+    QStringList parents;
+
+    while ( item )
+    {
+        parents << item->text( NameCol );
+        item = item->parent();
+    }
+
+    QStringList path;
+
+    for ( QStringList::reverse_iterator it = parents.rbegin();
+          it != parents.rend();
+          ++it )
+    {
+        path << *it;
+    }
+
+    return path.join( " -> " );
 }
 
 
@@ -377,7 +415,7 @@ YQPkgAppFilterView::matchesPrimaryFilter( int query, ZyppSel sel )
 
         case AT_Apps:           return cat.isApp();
         case AT_GuiApps:        return cat.isGuiApp();
-        case AT_GuiApps_QtKde:  return cat.usesQt();
+        case AT_GuiApps_QtKde:  return cat.usesQt() || cat.usesKde();
         case AT_GuiApps_Kde:    return cat.usesKde();
         case AT_GuiApps_Qt:     return cat.usesQt() && ! cat.usesKde() && ! cat.usesGtk();
         case AT_GuiApps_Gtk:    return cat.usesGtk();
@@ -415,6 +453,11 @@ YQPkgAppFilterView::matchesPrimaryFilter( int query, ZyppSel sel )
         case AT_Games_Graphics_Sdl:     return cat.usesSdl();
         case AT_Games_Graphics_OpenGL:  return cat.usesOpenGl();
         case AT_Games_Graphics_libX11:  return cat.usesX11Only();
+
+        case AT_Games_QtKde:            return cat.usesQt() || cat.usesKde();
+        case AT_Games_Kde:              return cat.usesKde();
+        case AT_Games_Qt:               return cat.usesQt() && ! cat.usesKde() && ! cat.usesGtk();
+        case AT_Games_Gtk:              return cat.usesGtk();
 
         case AT_Games_TextMode:         return cat.isTextModeGame();
         case AT_Games_Unknown:          return ! cat.isGraphicsGame() && ! cat.isTextModeGame();
