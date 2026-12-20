@@ -375,7 +375,20 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
     if ( ! _isGame )
         return;
 
-    if ( name == "0verkill" )
+    // Known non-games
+
+    if ( name == "jag-editor"  ||    // Level editor
+         name == "lcurse"      ||    // Game add-on manager (WoW)
+         name == "minigalaxy"  ||    // Game launcher for GoG
+         name == "PlayOnLinux" ||    // Game launcher
+         name == "steam"       ||    // Game launcher
+         name == "steamcmd"    ||    // Game launcher
+         name == "pgn-extract" ||    // Game files extractor
+         name == "waywall"        )  // Wayland compositor
+    {
+        _isGame = false;
+    }
+    else if ( name == "0verkill" )
     {
         _usesNCurses = true;
     }
@@ -385,16 +398,24 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
         _usesSdl         = true;
         _sdlMajorVersion = 2;
     }
-    else if ( name == "minigalaxy" )
+    else if ( name == "minetest-game" )
     {
-        // This is a starter for "GoG", not a game by itself
-        _isGame = false;
+        // requires 'minetest-runtime' -> provided by 'luanti'
+        _usesOpenGl      = true;
+        _usesSdl         = true;
+        _sdlMajorVersion = 2;
     }
     else if ( name == "mrrescue" )
     {
         // requires 'love' -> requires 'libSDL2'
         _usesSdl         = true;
         _sdlMajorVersion = 2;
+    }
+    else if ( name == "nudoku" )
+    {
+        // Even the summary says it's an NCurses game.
+        // No idea why they link libcairo against it.
+        _usesCairo = false;
     }
     else if ( name == "opensurge" )
     {
@@ -412,7 +433,7 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
     {
         _usesNCurses = true;
     }
-    else if (name == "yamagi-quake2-ctf" )
+    else if ( name == "yamagi-quake2-ctf" )
     {
         // requires 'yamagi-quake2' -> requires 'openGL'
         _usesOpenGl = true;
