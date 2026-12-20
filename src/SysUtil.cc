@@ -131,8 +131,9 @@ bool SysUtil::dropPrivileges( QProcess *            process,
     if ( ! ok1 || ! ok2 || sudoUser.isEmpty() || sudoHome.isEmpty() )
         return false; // error
 
-    env->insert( "USER", sudoUser );
-    env->insert( "HOME", sudoHome );
+    env->insert( "USER",    sudoUser );
+    env->insert( "HOME",    sudoHome );
+    env->insert( "LOGNAME", sudoUser );
 
     // Change environment variables starting with "/root" to $SUDO_HOME
 
