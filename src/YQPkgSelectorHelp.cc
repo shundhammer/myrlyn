@@ -70,7 +70,7 @@ void YQPkgSelector::helpRepoConfig() const
 
 void YQPkgSelector::helpRootAuth() const
 {
-    openInBrowser( "https://github.com/shundhammer/myrlyn/issues/99" );
+    openInBrowser( "https://github.com/shundhammer/myrlyn/blob/master/help/permissions.md" );
 }
 
 
