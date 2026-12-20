@@ -61,7 +61,12 @@
      Unknown
  **/
 
-// Enum for queries in the above tree
+
+// Enum for queries in the above tree to map a tree item in the apps tree above
+// to the corresponding selection criteria.
+//
+// See 'populateAppsTree()' and 'matchesPrimaryFilter()'.
+
 enum AppsTreeQuery
 {
     AT_None = 0,
@@ -160,11 +165,12 @@ protected:
 
 
 
-YQPkgAppFilterView::YQPkgAppFilterView( QWidget * parent )
-    : YQPkgSecondaryFilterView( parent )
-    , _primaryFilterPane( 0 )
-    , _outerLayout( 0 )
-    , _cacheProgressDialog( 0 )
+YQPkgAppFilterView::YQPkgAppFilterView( QWidget * parent ):
+    YQPkgSecondaryFilterView( parent ),
+    _primaryFilterPane( 0 ),
+    _outerLayout( 0 ),
+    _initialTreeSelection( 0 ),
+    _cacheProgressDialog( 0 )
 {
     layoutPrimaryFilter();
     layoutSplitter( _primaryFilterPane );
@@ -174,6 +180,9 @@ YQPkgAppFilterView::YQPkgAppFilterView( QWidget * parent )
 
     connect( _appsTree, SIGNAL( itemSelectionChanged() ),
 	     this,      SLOT  ( filter()               ) );
+
+    if ( _initialTreeSelection )
+        _appsTree->setCurrentItem( _initialTreeSelection );
 }
 
 
@@ -196,7 +205,6 @@ YQPkgAppFilterView::layoutPrimaryFilter()
 
     _appsTree = createAppsTree( this );
     _outerLayout->addWidget( _appsTree );
-    // _outerLayout->addStretch( 1 );
     populateAppsTree();
 }
 
@@ -267,48 +275,6 @@ YQPkgAppFilterView::preloadCacheProgress( int percent )
 }
 
 
-void
-YQPkgAppFilterView::populateAppsTree()
-{
-    CHECK_PTR( _appsTree );
-
-    AppsTreeItem * appsItem    = new AppsTreeItem( _appsTree,   _( "Apps"     ), AT_Apps          );
-    AppsTreeItem * guiAppsItem = new AppsTreeItem( appsItem,    _( "GUI Apps" ), AT_GuiApps       );
-    AppsTreeItem * qtKdeItem   = new AppsTreeItem( guiAppsItem, _( "Qt / KDE" ), AT_GuiApps_QtKde );
-    new AppsTreeItem( qtKdeItem,   _( "KDE"      ), AT_GuiApps_Kde );
-    new AppsTreeItem( qtKdeItem,   _( "Pure Qt"  ), AT_GuiApps_Qt  );
-    new AppsTreeItem( guiAppsItem, _( "Gtk"      ), AT_GuiApps_Gtk );
-
-    AppsTreeItem * legacyItem   = new AppsTreeItem( guiAppsItem, _( "Legacy GUI" ), AT_GuiApps_Legacy );
-    new AppsTreeItem( legacyItem,  _( "Athena 3D" ), AT_GuiApps_Legacy_Athena3d );
-    new AppsTreeItem( legacyItem,  _( "Athena"    ), AT_GuiApps_Legacy_Athena   );
-    new AppsTreeItem( legacyItem,  _( "Tk"        ), AT_GuiApps_Legacy_Tk       );
-
-    AppsTreeItem * lowLevelItem = new AppsTreeItem( guiAppsItem, _( "Low-Level Graphics" ), AT_GuiApps_LowLevel );
-    new AppsTreeItem( lowLevelItem, _( "SDL"    ), AT_GuiApps_LowLevel_Sdl    );
-    new AppsTreeItem( lowLevelItem, _( "OpenGL" ), AT_GuiApps_LowLevel_OpenGL );
-    new AppsTreeItem( lowLevelItem, _( "libX11" ), AT_GuiApps_LowLevel_libX11 );
-
-    new AppsTreeItem( appsItem, _( "TUI Apps (NCurses)" ), AT_TuiApps );
-    new AppsTreeItem( appsItem, _( "Desktop Apps"       ), AT_DesktopApps );
-    new AppsTreeItem( appsItem, _( "Other Apps"         ), AT_OtherApps );
-
-    AppsTreeItem * gamesItem         = new AppsTreeItem( _appsTree, _( "Games" ),    AT_Games          );
-    AppsTreeItem * graphicsGamesItem = new AppsTreeItem( gamesItem, _( "Graphics" ), AT_Games_Graphics );
-    new AppsTreeItem( graphicsGamesItem, _( "SDL"    ), AT_Games_Graphics_Sdl    );
-    new AppsTreeItem( graphicsGamesItem, _( "OpenGL" ), AT_Games_Graphics_OpenGL );
-    new AppsTreeItem( graphicsGamesItem, _( "libX11" ), AT_Games_Graphics_libX11 );
-
-    AppsTreeItem * qtKdeGamesItem   = new AppsTreeItem( gamesItem, _( "Qt / KDE" ), AT_Games_QtKde );
-    new AppsTreeItem( qtKdeGamesItem,   _( "KDE"      ), AT_Games_Kde );
-    new AppsTreeItem( qtKdeGamesItem,   _( "Pure Qt"  ), AT_Games_Qt  );
-    new AppsTreeItem( gamesItem,        _( "Gtk"      ), AT_Games_Gtk );
-
-    new AppsTreeItem( gamesItem, _( "Text Mode" ), AT_Games_TextMode );
-    new AppsTreeItem( gamesItem, _( "Unknown"   ), AT_Games_Unknown  );
-}
-
-
 AppsTreeItem *
 YQPkgAppFilterView::selectedTreeItem() const
 {
@@ -374,6 +340,50 @@ YQPkgAppFilterView::itemPath( QTreeWidgetItem * item ) const
     }
 
     return path.join( " -> " );
+}
+
+
+void
+YQPkgAppFilterView::populateAppsTree()
+{
+    CHECK_PTR( _appsTree );
+
+    AppsTreeItem * appsItem    = new AppsTreeItem( _appsTree,   _( "Apps"     ), AT_Apps          );
+    AppsTreeItem * guiAppsItem = new AppsTreeItem( appsItem,    _( "GUI Apps" ), AT_GuiApps       );
+    AppsTreeItem * qtKdeItem   = new AppsTreeItem( guiAppsItem, _( "Qt / KDE" ), AT_GuiApps_QtKde );
+    new AppsTreeItem( qtKdeItem,   _( "KDE"      ), AT_GuiApps_Kde );
+    new AppsTreeItem( qtKdeItem,   _( "Pure Qt"  ), AT_GuiApps_Qt  );
+    new AppsTreeItem( guiAppsItem, _( "Gtk"      ), AT_GuiApps_Gtk );
+
+    AppsTreeItem * legacyItem   = new AppsTreeItem( guiAppsItem, _( "Legacy GUI" ), AT_GuiApps_Legacy );
+    new AppsTreeItem( legacyItem,  _( "Athena 3D" ), AT_GuiApps_Legacy_Athena3d );
+    new AppsTreeItem( legacyItem,  _( "Athena"    ), AT_GuiApps_Legacy_Athena   );
+    new AppsTreeItem( legacyItem,  _( "Tk"        ), AT_GuiApps_Legacy_Tk       );
+
+    AppsTreeItem * lowLevelItem = new AppsTreeItem( guiAppsItem, _( "Low-Level Graphics" ), AT_GuiApps_LowLevel );
+    new AppsTreeItem( lowLevelItem, _( "SDL"    ), AT_GuiApps_LowLevel_Sdl    );
+    new AppsTreeItem( lowLevelItem, _( "OpenGL" ), AT_GuiApps_LowLevel_OpenGL );
+    new AppsTreeItem( lowLevelItem, _( "libX11" ), AT_GuiApps_LowLevel_libX11 );
+
+    new AppsTreeItem( appsItem, _( "TUI Apps (NCurses)" ), AT_TuiApps );
+    new AppsTreeItem( appsItem, _( "Desktop Apps"       ), AT_DesktopApps );
+    new AppsTreeItem( appsItem, _( "Other Apps"         ), AT_OtherApps );
+
+    AppsTreeItem * gamesItem         = new AppsTreeItem( _appsTree, _( "Games" ),    AT_Games          );
+    AppsTreeItem * graphicsGamesItem = new AppsTreeItem( gamesItem, _( "Graphics" ), AT_Games_Graphics );
+    new AppsTreeItem( graphicsGamesItem, _( "SDL"    ), AT_Games_Graphics_Sdl    );
+    new AppsTreeItem( graphicsGamesItem, _( "OpenGL" ), AT_Games_Graphics_OpenGL );
+    new AppsTreeItem( graphicsGamesItem, _( "libX11" ), AT_Games_Graphics_libX11 );
+
+    AppsTreeItem * qtKdeGamesItem   = new AppsTreeItem( gamesItem, _( "Qt / KDE" ), AT_Games_QtKde );
+    new AppsTreeItem( qtKdeGamesItem,   _( "KDE"      ), AT_Games_Kde );
+    new AppsTreeItem( qtKdeGamesItem,   _( "Pure Qt"  ), AT_Games_Qt  );
+    new AppsTreeItem( gamesItem,        _( "Gtk"      ), AT_Games_Gtk );
+
+    new AppsTreeItem( gamesItem, _( "Text Mode" ), AT_Games_TextMode );
+    new AppsTreeItem( gamesItem, _( "Unknown"   ), AT_Games_Unknown  );
+
+    _initialTreeSelection = guiAppsItem;
 }
 
 

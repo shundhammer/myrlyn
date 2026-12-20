@@ -26,6 +26,7 @@ class QLayout;
 class QPushButton;
 class QTreeWidget;
 class QWidget;
+class QWidgetItem;
 class ProgressDialog;
 class AppsTreeItem;
 
@@ -118,6 +119,7 @@ protected:
     QWidget          * _primaryFilterPane;
     QVBoxLayout      * _outerLayout;
     QTreeWidget      * _appsTree;
+    QTreeWidgetItem  * _initialTreeSelection;
     ProgressDialog   * _cacheProgressDialog;
 
     PkgCategoryCache   _pkgCategoryCache;
