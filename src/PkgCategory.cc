@@ -54,6 +54,9 @@ PkgCategory::PkgCategory( ZyppSel sel )
     checkApp( pkg );
     checkGame( pkg, name );
     checkToolkit( pkg );
+
+    checkKnownAppExceptions ( name );
+    checkKnownGameExceptions( name );
 }
 
 
@@ -113,6 +116,13 @@ PkgCategory::checkGame( ZyppPkg pkg, const QString & pkgName )
 {
     _isGame = hasGamesRpmGroup( pkg ) || GamePatterns::contains( pkgName );
 
+    if ( pkgName.endsWith( "data",   Qt::CaseInsensitive ) ||
+         pkgName.endsWith( "server", Qt::CaseInsensitive ) ||
+         pkgName.endsWith( "bash-completion"             )    )
+    {
+        _isGame = false;
+    }
+
     return _isGame;
 }
 
@@ -169,24 +179,32 @@ PkgCategory::checkToolkit( ZyppPkg pkg )
     // Keeping the regexps as static because they are expensive to construct,
     // and we will need them often.
 
-    static const QRegularExpression kdeRegExp     ( "^libKF(\\d+).*"              );
-    static const QRegularExpression qtRegExp      ( "^libQt(\\d+)(Widgets|Gui|Qml)\\.so.*" );
-    static const QRegularExpression pyQtRegExp    ( "^python.*[Qq]t(\\d+).*"      );
-    static const QRegularExpression libgtkRegExp  ( "^libgtk-(\\d+).*"            );
-    static const QRegularExpression gtkRegExp     ( "^[Gg]tk(\\d+)\\b.*"          );
-    static const QRegularExpression perlGtkRegExp ( "^perl-[Gg]tk(\\d+).*"        );
-    static const QRegularExpression perlGtkRegExp2( "^perl\\([Gg]tk(\\d+)\\).*"   );
+    static const QRegularExpression::PatternOption CI( QRegularExpression::CaseInsensitiveOption );
 
-    static const QRegularExpression wxGtkRegExp   ( "^libwx_gtk(\\d+).*core.*"    );
-    static const QRegularExpression wxPyGtkRegExp ( "^python(\\d+)-wxPython.*"    );
-    static const QRegularExpression tkRegExp      ( "^(tk|libtk).*"               );
-    static const QRegularExpression athena3dRegExp( "^libXaw3d\\.so.*"            );
-    static const QRegularExpression athenaRegExp  ( "^libXaw\\.so.*"              );
+    static const QRegularExpression kdeRegExp       ( "^libKF(\\d+).*"             );
+    static const QRegularExpression qtRegExp        ( "^libQt(\\d+)(Widgets|Gui|Qml)\\.so.*" );
+    static const QRegularExpression pyQtRegExp      ( "^python.*[Qq]t(\\d+).*"     );
+    static const QRegularExpression libgtkRegExp    ( "^libgtk-(\\d+).*"           );
+    static const QRegularExpression gtkRegExp       ( "^[Gg]tk(\\d+)\\b.*"         );
+    static const QRegularExpression perlGtkRegExp   ( "^perl-[Gg]tk(\\d+).*"       );
+    static const QRegularExpression perlGtkRegExp2  ( "^perl\\([Gg]tk(\\d+)\\).*"  );
 
-    static const QRegularExpression sdlRegExp     ( "^libSDL(\\d*).*"             );
-    static const QRegularExpression openGlRegExp  ( "^lib(OpenGL|GL|GLX)\\.so.*"  );
-    static const QRegularExpression x11RegExp     ( "^libX11\\.so.*"              );
-    static const QRegularExpression nCursesRegExp ( "^libncurses.?\\.so.*"        );
+    static const QRegularExpression wxGtkRegExp     ( "^libwx_gtk(\\d+).*core.*"   );
+    static const QRegularExpression wxPyGtkRegExp   ( "^python(\\d+)-wxPython.*"   );
+    static const QRegularExpression tkRegExp        ( "^(tk|libtk).*"              );
+    static const QRegularExpression athena3dRegExp  ( "^libXaw3d\\.so.*"           );
+    static const QRegularExpression athenaRegExp    ( "^libXaw\\.so.*"             );
+
+    static const QRegularExpression sdlRegExp       ( "^libSDL(\\d*).*"            );
+    static const QRegularExpression libCairoRegExp  ( "^libcairo\\.so.*"           );
+    static const QRegularExpression pyCairoRegExp   ( "^python\\d+-(py)?cairo\\b.*", CI );
+    static const QRegularExpression perlCairoRegExp ( "^perl-Cairo.*"              );
+    static const QRegularExpression libVulkanRegExp ( "^libvulkan\\.so.*"          );
+    static const QRegularExpression pyVulkanRegExp  ( "^python\\d+-vulkan.*", CI   );
+    static const QRegularExpression openGlRegExp    ( "^lib(OpenGL|GL|GLX)\\.so.*" );
+    static const QRegularExpression x11RegExp       ( "^libX11\\.so.*"             );
+    static const QRegularExpression libNcursesRegExp( "^libncurses.?\\.so.*"       );
+    static const QRegularExpression pyCursesRegExp  ( "^python\\d+-curses.*"       );
 
     _usesKde = hasCapability( depRequires, kdeRegExp, 1, &_kdeMajorVersion );
 
@@ -216,10 +234,23 @@ PkgCategory::checkToolkit( ZyppPkg pkg )
     _usesAthena3d = hasCapability( depRequires, athena3dRegExp );
     _usesAthena   = hasCapability( depRequires, athenaRegExp   );
 
+
+    _usesCairo =
+        hasCapability( depRequires, libCairoRegExp  ) ||
+        hasCapability( depRequires, pyCairoRegExp   ) ||
+        hasCapability( depRequires, perlCairoRegExp );
+
+    _usesVulkan =
+        hasCapability( depRequires, libVulkanRegExp ) ||
+        hasCapability( depRequires, pyVulkanRegExp  );
+
     _usesSdl      = hasCapability( depRequires, sdlRegExp, 1, &_sdlMajorVersion );
-    _usesOpenGl   = hasCapability( depRequires, openGlRegExp   );
-    _usesX11      = hasCapability( depRequires, x11RegExp      );
-    _usesNCurses  = hasCapability( depRequires, nCursesRegExp  );
+    _usesOpenGl   = hasCapability( depRequires, openGlRegExp  );
+    _usesX11      = hasCapability( depRequires, x11RegExp     );
+
+    _usesNCurses  =
+        hasCapability( depRequires, libNcursesRegExp ) ||
+        hasCapability( depRequires, pyCursesRegExp   );
 }
 
 
@@ -309,7 +340,83 @@ PkgCategory::isKnownNonApp( const QString & name )
     if ( name.contains( "codec", Qt::CaseInsensitive ) )
         return true;
 
+    if ( name.startsWith( "yast2" ) || name.contains( "autoyast" ) )
+        return true;
+
     return false;
+}
+
+
+void
+PkgCategory::checkKnownAppExceptions( const QString & name )
+{
+    if ( _isGame )
+        return;
+
+    if ( name == "mc" )
+    {
+        _usesNCurses = true;
+    }
+    else if ( name == "vlc-qt" )
+    {
+        _isApp = true;
+    }
+    else if ( name == "xterm" )
+    {
+        // requires 'xterm-bin' -> requires 'libX...'
+        _usesX11 = true;
+    }
+}
+
+
+void
+PkgCategory::checkKnownGameExceptions( const QString & name )
+{
+    if ( ! _isGame )
+        return;
+
+    if ( name == "0verkill" )
+    {
+        _usesNCurses = true;
+    }
+    else if ( name == "flare-game" )
+    {
+        // requires 'flare-engine' ('flare') -> requires libSDL2
+        _usesSdl         = true;
+        _sdlMajorVersion = 2;
+    }
+    else if ( name == "minigalaxy" )
+    {
+        // This is a starter for "GoG", not a game by itself
+        _isGame = false;
+    }
+    else if ( name == "mrrescue" )
+    {
+        // requires 'love' -> requires 'libSDL2'
+        _usesSdl         = true;
+        _sdlMajorVersion = 2;
+    }
+    else if ( name == "opensurge" )
+    {
+        // requires 'liballegro' -> requires 'libX11'
+        _usesX11 = true;
+    }
+    else if ( name == "unknown-horizons" )
+    {
+        // requires 'python3-fife' -> requires 'libGL', 'libSDL2'
+        _usesOpenGl      = true;
+        _usesSdl         = true;
+        _sdlMajorVersion = 2;
+    }
+    else if ( name == "vitetris" )
+    {
+        _usesNCurses = true;
+    }
+    else if (name == "yamagi-quake2-ctf" )
+    {
+        // requires 'yamagi-quake2' -> requires 'openGL'
+        _usesOpenGl = true;
+    }
 }
 
 
@@ -366,8 +473,14 @@ PkgCategory::categories() const
         if ( usesAthena() )
             cat << "Athena";
 
-        if ( usesSdl()    )
+        if ( usesSdl() )
             cat << toolkitWithVersion( "SDL", sdlVersion() );
+
+        if ( usesCairo() )
+            cat << "Cairo";
+
+        if ( usesVulkan() )
+            cat << "Vulkan";
 
         if ( usesOpenGl() )
             cat << "OpenGL";

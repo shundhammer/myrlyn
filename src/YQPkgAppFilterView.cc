@@ -42,6 +42,8 @@
          Tk
        Low-Level Graphics
          SDL
+         Cairo
+         Vulkan
          OpenGL
          libX11
      TUI Apps (NCurses)
@@ -51,6 +53,8 @@
    Games
      Graphics
        SDL
+       Cairo
+       Vulkan
        OpenGL
        libX11
      Qt / KDE
@@ -85,6 +89,8 @@ enum AppsTreeQuery
 
     AT_GuiApps_LowLevel,
     AT_GuiApps_LowLevel_Sdl,
+    AT_GuiApps_LowLevel_Cairo,
+    AT_GuiApps_LowLevel_Vulkan,
     AT_GuiApps_LowLevel_OpenGL,
     AT_GuiApps_LowLevel_libX11,
 
@@ -97,6 +103,8 @@ enum AppsTreeQuery
     AT_Games,
     AT_Games_Graphics,
     AT_Games_Graphics_Sdl,
+    AT_Games_Graphics_Cairo,
+    AT_Games_Graphics_Vulkan,
     AT_Games_Graphics_OpenGL,
     AT_Games_Graphics_libX11,
 
@@ -362,6 +370,8 @@ YQPkgAppFilterView::populateAppsTree()
 
     AppsTreeItem * lowLevelItem = new AppsTreeItem( guiAppsItem, _( "Low-Level Graphics" ), AT_GuiApps_LowLevel );
     new AppsTreeItem( lowLevelItem, _( "SDL"    ), AT_GuiApps_LowLevel_Sdl    );
+    new AppsTreeItem( lowLevelItem, _( "Cairo"  ), AT_GuiApps_LowLevel_Cairo  );
+    new AppsTreeItem( lowLevelItem, _( "Vulkan" ), AT_GuiApps_LowLevel_Vulkan );
     new AppsTreeItem( lowLevelItem, _( "OpenGL" ), AT_GuiApps_LowLevel_OpenGL );
     new AppsTreeItem( lowLevelItem, _( "libX11" ), AT_GuiApps_LowLevel_libX11 );
 
@@ -372,6 +382,8 @@ YQPkgAppFilterView::populateAppsTree()
     AppsTreeItem * gamesItem         = new AppsTreeItem( _appsTree, _( "Games" ),    AT_Games          );
     AppsTreeItem * graphicsGamesItem = new AppsTreeItem( gamesItem, _( "Graphics" ), AT_Games_Graphics );
     new AppsTreeItem( graphicsGamesItem, _( "SDL"    ), AT_Games_Graphics_Sdl    );
+    new AppsTreeItem( graphicsGamesItem, _( "Cairo"  ), AT_Games_Graphics_Cairo  );
+    new AppsTreeItem( graphicsGamesItem, _( "Vulkan" ), AT_Games_Graphics_Vulkan );
     new AppsTreeItem( graphicsGamesItem, _( "OpenGL" ), AT_Games_Graphics_OpenGL );
     new AppsTreeItem( graphicsGamesItem, _( "libX11" ), AT_Games_Graphics_libX11 );
 
@@ -440,6 +452,8 @@ YQPkgAppFilterView::matchesPrimaryFilter( int query, ZyppSel sel )
 
         case AT_GuiApps_LowLevel:         return cat.usesLowLevelGraphics();
         case AT_GuiApps_LowLevel_Sdl:     return cat.usesSdl();
+        case AT_GuiApps_LowLevel_Cairo:   return cat.usesCairo();
+        case AT_GuiApps_LowLevel_Vulkan:  return cat.usesVulkan();
         case AT_GuiApps_LowLevel_OpenGL:  return cat.usesOpenGl();
         case AT_GuiApps_LowLevel_libX11:  return cat.usesX11Only();
 
@@ -461,6 +475,8 @@ YQPkgAppFilterView::matchesPrimaryFilter( int query, ZyppSel sel )
         case AT_Games:                  return true;
         case AT_Games_Graphics:         return cat.isGraphicsGame();
         case AT_Games_Graphics_Sdl:     return cat.usesSdl();
+        case AT_Games_Graphics_Cairo:   return cat.usesCairo();
+        case AT_Games_Graphics_Vulkan:  return cat.usesVulkan();
         case AT_Games_Graphics_OpenGL:  return cat.usesOpenGl();
         case AT_Games_Graphics_libX11:  return cat.usesX11Only();
 

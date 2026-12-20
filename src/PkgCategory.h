@@ -65,6 +65,8 @@ public:
     bool    usesSdl()      const  { return _usesSdl;         }
     int     sdlVersion()   const  { return _sdlMajorVersion; }
 
+    bool    usesCairo()    const  { return _usesCairo;       }
+    bool    usesVulkan()   const  { return _usesVulkan;      }
     bool    usesOpenGl()   const  { return _usesOpenGl;      }
     bool    usesX11()      const  { return _usesX11;         }
     bool    usesNCurses()  const  { return _usesNCurses;     }
@@ -117,6 +119,8 @@ public:
     bool usesVectorGraphics() const
         {
             return usesSdl()
+                || usesCairo()
+                || usesVulkan()
                 || usesOpenGl()
                 ;
         }
@@ -124,7 +128,9 @@ public:
     bool usesLowLevelGraphics() const
         {
             return usesSdl()
+                || usesCairo()
                 || usesOpenGl()
+                || usesVulkan()
                 || usesX11Only()
                 ;
         }
@@ -134,6 +140,8 @@ public:
             return usesX11()
                 && ! usesGuiToolkit()
                 && ! usesSdl()
+                && ! usesCairo()
+                && ! usesVulkan()
                 && ! usesOpenGl();
 
         }
@@ -203,6 +211,18 @@ protected:
     void checkToolkit( ZyppPkg pkg );
 
     /**
+     * Check apps that are a known exception, and set their internal fields
+     * accordingly.
+     **/
+    void checkKnownAppExceptions( const QString & pkgName );
+
+    /**
+     * Check games that are a known exception, and set their internal fields
+     * accordingly.
+     **/
+    void checkKnownGameExceptions( const QString & pkgName );
+
+    /**
      * Check 'capabilites' (requires or provides) for a match of 'regExp'.
      *
      * If 'ret_version' is non-null and 'regExp' is > 0, a version number in a
@@ -249,6 +269,8 @@ protected:
     // Low-level graphics
 
     bool    _usesSdl:1;
+    bool    _usesCairo:1;
+    bool    _usesVulkan:1;
     bool    _usesOpenGl:1;
     bool    _usesX11:1;
 
