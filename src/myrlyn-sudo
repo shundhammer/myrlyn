@@ -9,11 +9,11 @@
 
 MYRLYN_ARGS=$*
 XDG_RUNTIME_DIR=/run/user/$UID
-MYRLYN_SUDO_CONF=$HOME/.config/openSUSE/myrlyn-sudo.conf
+MYRLYN_SUDO_CONF="$HOME/.config/openSUSE/myrlyn-sudo.conf"
 
-if [ -f $MYRLYN_SUDO_CONF ]; then
+if [ -f "$MYRLYN_SUDO_CONF" ]; then
     # echo "Reading variables from $MYRLYN_SUDO_CONF"
-    source $MYRLYN_SUDO_CONF
+    source "$MYRLYN_SUDO_CONF"
 fi
 
 
@@ -32,21 +32,31 @@ LANG LANGUAGE LC_MESSAGES LC_COLLATE LC_NUMERIC LC_TIME LC_ALL"
 #  QT_SCALE_FACTOR=1
 
 # Build an environment for use with /usr/bin/env from the above variables:
-# DISPLAY=:0.0 LANG=de_DE.utf8 ...
+#   DISPLAY=:0.0 LANG=de_DE.utf8 ...
+#
+# CAVEAT: This does not work with variables that have blanks in the value;
+#         that results in a syntax error because bash will interpret them as
+#         word separators. All attempts at using quotes or escaping them
+#         failed.
 
 ENV=""
 
 for VAR in $ENV_KEEP; do
-    VALUE=${!VAR}
-    if [ -n "$VALUE" ]; then
+    VALUE="${!VAR}"
+
+    if [[ "$VALUE" =~ ' ' ]]; then
+        echo "*** IGNORING environment variable $VAR that contains blanks:"
+        echo "$VAR=${VALUE}"
+
+    elif [ -n "$VALUE" ]; then
         # Uncomment for debugging
         # echo "$VAR=$VALUE"
-        ENV="$ENV $VAR=$VALUE"
+        ENV="$ENV $VAR=${VALUE}"
     fi
 done
 
 # Uncomment for debugging
-# echo $ENV
+# echo "$ENV"
 
 # Use our own askpass binary for a graphical password prompt
 ASKPASS=/usr/bin/myrlyn-askpass
