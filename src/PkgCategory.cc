@@ -346,9 +346,29 @@ PkgCategory::checkKnownAppExceptions( const QString & name )
     if ( _isGame )
         return;
 
-    if ( name == "mc" )
+    if ( name == "amfora" ||
+         name == "mc"        )
     {
         _usesTextMode = true;
+        return;
+    }
+
+    if ( name == "audacious" )
+    {
+        // requires 'audacious-plugins' -> requires 'Qt6', ...
+        _usesQt = true;
+        _qtMajorVersion = 6;
+
+        _usesOpenGl = true;
+        _usesCairo  = true;
+
+        _usesSdl    = true;
+        _sdlMajorVersion = 3;
+    }
+    else if ( name == "ImHex" )
+    {
+        // requires 'libglfw'
+        _usesOpenGl = true;
     }
     else if ( name == "vlc-qt" )
     {
@@ -402,11 +422,6 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
         // requires 'flare-engine' ('flare') -> requires libSDL2
         _usesSdl         = true;
         _sdlMajorVersion = 2;
-    }
-    else if ( name == "ImHex" )
-    {
-        // requires 'libglfw'
-        _usesOpenGl = true;
     }
     else if ( name == "minetest-game" )
     {
