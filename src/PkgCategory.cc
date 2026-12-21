@@ -24,7 +24,6 @@
 #include "utf8.h"
 #include "PkgCategory.h"
 
-#define SHOW_CAT_LIB  0
 
 using zypp::Capability;
 using zypp::Capabilities;
@@ -90,6 +89,7 @@ PkgCategory::init()
     _usesX11       = false;
 
     _usesNCurses   = false;
+    _usesTextMode  = false;
 
     _qtMajorVersion  = -1;
     _kdeMajorVersion = -1;
@@ -115,13 +115,6 @@ bool
 PkgCategory::checkGame( ZyppPkg pkg, const QString & pkgName )
 {
     _isGame = hasGamesRpmGroup( pkg ) || GamePatterns::contains( pkgName );
-
-    if ( pkgName.endsWith( "data",   Qt::CaseInsensitive ) ||
-         pkgName.endsWith( "server", Qt::CaseInsensitive ) ||
-         pkgName.endsWith( "bash-completion"             )    )
-    {
-        _isGame = false;
-    }
 
     return _isGame;
 }
@@ -355,7 +348,7 @@ PkgCategory::checkKnownAppExceptions( const QString & name )
 
     if ( name == "mc" )
     {
-        _usesNCurses = true;
+        _usesTextMode = true;
     }
     else if ( name == "vlc-qt" )
     {
@@ -377,8 +370,16 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
 
     // Known non-games
 
+    if ( name.endsWith( "data",   Qt::CaseInsensitive ) ||
+         name.endsWith( "server", Qt::CaseInsensitive ) ||
+         name.endsWith( "bash-completion"             )    )
+    {
+        _isGame = false;
+        return;
+    }
+
     if ( name == "jag-editor"  ||    // Level editor
-         name == "lcurse"      ||    // Game add-on manager (WoW)
+         name == "lcurse"      ||    // Game add-on manager for WoW
          name == "minigalaxy"  ||    // Game launcher for GoG
          name == "PlayOnLinux" ||    // Game launcher
          name == "steam"       ||    // Game launcher
@@ -387,16 +388,25 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
          name == "waywall"        )  // Wayland compositor
     {
         _isGame = false;
+        return;
     }
-    else if ( name == "0verkill" )
+
+    // Fix up used toolkits
+
+    if ( name == "0verkill" )
     {
-        _usesNCurses = true;
+        _usesTextMode = true;
     }
     else if ( name == "flare-game" )
     {
         // requires 'flare-engine' ('flare') -> requires libSDL2
         _usesSdl         = true;
         _sdlMajorVersion = 2;
+    }
+    else if ( name == "ImHex" )
+    {
+        // requires 'libglfw'
+        _usesOpenGl = true;
     }
     else if ( name == "minetest-game" )
     {
@@ -431,7 +441,7 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
     }
     else if ( name == "vitetris" )
     {
-        _usesNCurses = true;
+        _usesTextMode = true;
     }
     else if ( name == "yamagi-quake2-ctf" )
     {
@@ -445,15 +455,6 @@ QStringList
 PkgCategory::categories() const
 {
     QStringList cat;
-
-#if SHOW_CAT_LIB
-
-    if ( isLib() )
-    {
-        cat << _( "Lib" );
-        return cat;
-    }
-#endif
 
     if ( isApp() || isDesktopApp() || isGame() )
     {
@@ -518,6 +519,14 @@ PkgCategory::categories() const
              usesNCurses() )
         {
             cat << "NCurses";
+        }
+
+        if ( isApp()         &&
+             usesTextMode()  &&
+             ! usesNCurses() &&
+             ! isGame()         )
+        {
+            cat << "Text Mode";
         }
     }
 

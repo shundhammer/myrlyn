@@ -70,6 +70,7 @@ public:
     bool    usesOpenGl()   const  { return _usesOpenGl;      }
     bool    usesX11()      const  { return _usesX11;         }
     bool    usesNCurses()  const  { return _usesNCurses;     }
+    bool    usesTextMode() const  { return _usesTextMode;    }
 
 
     bool isGuiApp() const
@@ -84,7 +85,9 @@ public:
         {
             return isApp()
                 && ! isGuiApp()
-                && usesNCurses()
+                && ! isGame()
+                && ( usesNCurses() ||
+                     usesTextMode()   )
                 ;
         }
 
@@ -100,7 +103,8 @@ public:
         {
             return isGame()
                 && ! isGuiApp()
-                && usesNCurses()
+                && ( usesNCurses() ||
+                     usesTextMode()   )
                 ;
         }
 
@@ -276,6 +280,7 @@ protected:
 
     // Text based
 
+    bool    _usesTextMode:1;
     bool    _usesNCurses:1;
 
 

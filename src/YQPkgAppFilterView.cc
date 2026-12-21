@@ -48,7 +48,6 @@
          libX11
      TUI Apps (NCurses)
      Desktop Apps
-     Other Apps
 
    Games
      Graphics
@@ -95,8 +94,7 @@ enum AppsTreeQuery
     AT_GuiApps_LowLevel_libX11,
 
     AT_TuiApps,
-    AT_DesktopApps,
-    AT_OtherApps,
+    AT_DesktopApps,    // Other Desktop Apps (unknown toolkit)
 
     AT_LastAppsQuery,  // Marker
 
@@ -375,9 +373,8 @@ YQPkgAppFilterView::populateAppsTree()
     new AppsTreeItem( lowLevelItem, _( "OpenGL" ), AT_GuiApps_LowLevel_OpenGL );
     new AppsTreeItem( lowLevelItem, _( "libX11" ), AT_GuiApps_LowLevel_libX11 );
 
-    new AppsTreeItem( appsItem, _( "TUI Apps (NCurses)" ), AT_TuiApps );
-    new AppsTreeItem( appsItem, _( "Desktop Apps"       ), AT_DesktopApps );
-    new AppsTreeItem( appsItem, _( "Other Apps"         ), AT_OtherApps );
+    new AppsTreeItem( appsItem, _( "TUI Apps (NCurses)" ), AT_TuiApps     );
+    new AppsTreeItem( appsItem, _( "Other Desktop Apps" ), AT_DesktopApps );
 
     AppsTreeItem * gamesItem         = new AppsTreeItem( _appsTree, _( "Games" ),    AT_Games          );
     AppsTreeItem * graphicsGamesItem = new AppsTreeItem( gamesItem, _( "Graphics" ), AT_Games_Graphics );
@@ -460,10 +457,6 @@ YQPkgAppFilterView::matchesPrimaryFilter( int query, ZyppSel sel )
         case AT_TuiApps:        return cat.isTuiApp();
         case AT_DesktopApps:    return cat.isDesktopApp() && ( ! cat.isGuiApp() &&
                                                                ! cat.isTuiApp()    );
-
-        case AT_OtherApps:      return cat.isApp() && ( ! cat.isDesktopApp() &&
-                                                        ! cat.isGuiApp()     &&
-                                                        ! cat.isTuiApp()        );
 
         case AT_LastAppsQuery:  return false; // Just to handle all cases so g++ doesn't complain
 
