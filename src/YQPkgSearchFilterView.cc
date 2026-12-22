@@ -43,6 +43,8 @@
 #  define VERBOSE_FILTER_VIEWS  0
 #endif
 
+#define  SAVE_SEARCH_INRPM_DEPENDENCIES  0
+
 
 using std::string;
 
@@ -531,9 +533,18 @@ void YQPkgSearchFilterView::readSettings()
     _ui->searchInName->setChecked        ( settings.value( "searchInName",        true   ).toBool() );
     _ui->searchInSummary->setChecked     ( settings.value( "searchInSummary",     false  ).toBool() );
     _ui->searchInDescription->setChecked ( settings.value( "searchInDescription", false  ).toBool() );
+
+#if SAVE_SEARCH_INRPM_DEPENDENCIES
     _ui->searchInProvides->setChecked    ( settings.value( "searchInProvides",    false  ).toBool() );
     _ui->searchInRequires->setChecked    ( settings.value( "searchInRequires",    false  ).toBool() );
+    _ui->searchInRecommends->setChecked  ( settings.value( "searchInRecommends",  false  ).toBool() );
     _ui->searchInFileList->setChecked    ( settings.value( "searchInFileList",    false  ).toBool() );
+#else
+    _ui->searchInProvides->setChecked    ( false );
+    _ui->searchInRequires->setChecked    ( false );
+    _ui->searchInRecommends->setChecked  ( false );
+    _ui->searchInFileList->setChecked    ( false );
+#endif
 
     _ui->caseSensitive->setChecked       ( settings.value( "caseSensitive",       false  ).toBool() );
     _ui->searchMode->setCurrentIndex     ( settings.value( "searchMode",          0      ).toInt() );
@@ -551,9 +562,18 @@ void YQPkgSearchFilterView::writeSettings()
     settings.setValue( "searchInName",        _ui->searchInName->isChecked()        );
     settings.setValue( "searchInSummary",     _ui->searchInSummary->isChecked()     );
     settings.setValue( "searchInDescription", _ui->searchInDescription->isChecked() );
+
+#if SAVE_SEARCH_INRPM_DEPENDENCIES
     settings.setValue( "searchInProvides",    _ui->searchInProvides->isChecked()    );
     settings.setValue( "searchInRequires",    _ui->searchInRequires->isChecked()    );
+    settings.setValue( "searchInRecommends",  _ui->searchInRecommends->isChecked()  );
     settings.setValue( "searchInFileList",    _ui->searchInFileList->isChecked()    );
+#else
+    settings.remove( "searchInProvides"   );
+    settings.remove( "searchInRequires"   );
+    settings.remove( "searchInRecommends" );
+    settings.remove( "searchInFileList"   );
+#endif
 
     settings.setValue( "caseSensitive",       _ui->caseSensitive->isChecked()       );
     settings.setValue( "searchMode",          _ui->searchMode->currentIndex()       );
