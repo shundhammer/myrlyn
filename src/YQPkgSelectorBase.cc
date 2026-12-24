@@ -32,6 +32,7 @@
 #include "YQPkgDiskUsageWarningDialog.h"
 #include "YQPkgObjList.h"
 #include "YQi18n.h"
+#include "ZyppHistoryBrowser.h"
 
 #include "YQPkgSelectorBase.h"
 
@@ -240,6 +241,7 @@ void YQPkgSelectorBase::reject()
 
 void YQPkgSelectorBase::accept()
 {
+    ZyppHistoryBrowser::closeSharedInstance();
     bool confirmedAllLicenses;
 
     do

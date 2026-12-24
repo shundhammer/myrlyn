@@ -18,6 +18,7 @@
 #define ZyppHistoryBrowser_h
 
 #include <QDialog>
+#include <QPointer>
 #include "ZyppHistoryEvents.h"
 
 
@@ -52,6 +53,18 @@ public:
      * Destructor
      **/
     virtual ~ZyppHistoryBrowser();
+
+    /**
+     * Create a shared instance of this class (if it doesn't exist yet) and
+     * open it. This may throw exceptions.
+     * The window will delete itself when closed.
+     **/
+    static void openSharedInstance();
+
+    /**
+     * Close and delete the shared instance of this class.
+     **/
+    static void closeSharedInstance();
 
 
 protected slots:
@@ -159,6 +172,7 @@ protected:
     ZyppHistoryFilterDialog *    _filterDialog;
     ZyppHistoryFilter       *    _filter;
 
+    static QPointer<ZyppHistoryBrowser> _sharedInstance;
 };
 
 

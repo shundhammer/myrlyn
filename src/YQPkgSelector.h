@@ -51,6 +51,7 @@ class YQPkgTechnicalDetailsView;
 class YQPkgUpdatesFilterView;
 class YQPkgVersionsView;
 
+
 class YQPkgSelector : public YQPkgSelectorBase
 {
     Q_OBJECT
@@ -96,7 +97,6 @@ public:
      * Flag: Use the RPM groups filter view?
      **/
     bool useRpmGroups() const { return _useRpmGroups; }
-
 
 
 public slots:

@@ -45,6 +45,9 @@ enum EventsTreeColumns
 };
 
 
+QPointer<ZyppHistoryBrowser> ZyppHistoryBrowser::_sharedInstance;
+
+
 ZyppHistoryBrowser::ZyppHistoryBrowser( QWidget * parent )
     : QDialog( parent ? parent : MainWindow::instance() )
     , _ui( new Ui::ZyppHistoryBrowser )  // Use the Qt designer .ui form (XML)
@@ -53,6 +56,8 @@ ZyppHistoryBrowser::ZyppHistoryBrowser( QWidget * parent )
     , _filterDialog(0)
     , _filter(0)
 {
+    // logDebug() << "Creating ZyppHistoryBrowser" << endl;
+
     CHECK_NEW( _ui );
     _ui->setupUi( this ); // Actually create the widgets from the .ui form
 
@@ -79,6 +84,8 @@ ZyppHistoryBrowser::ZyppHistoryBrowser( QWidget * parent )
 
 ZyppHistoryBrowser::~ZyppHistoryBrowser()
 {
+    // logDebug() << "Destroying ZyppHistoryBrowser" << endl;
+
     writeSettings();
     WindowSettings::write( this, "ZyppHistoryBrowser" );
 
@@ -93,6 +100,31 @@ ZyppHistoryBrowser::~ZyppHistoryBrowser()
     qDeleteAll( _filteredEvents );
 
     delete _ui;
+}
+
+
+void ZyppHistoryBrowser::openSharedInstance()
+{
+    if ( _sharedInstance )
+    {
+        _sharedInstance->show();
+        _sharedInstance->raise();
+    }
+    else
+    {
+        _sharedInstance = new ZyppHistoryBrowser();
+        CHECK_PTR( _sharedInstance );
+
+        _sharedInstance->setAttribute( Qt::WA_DeleteOnClose );
+        _sharedInstance->show();
+    }
+}
+
+
+void ZyppHistoryBrowser::closeSharedInstance()
+{
+    if ( _sharedInstance )
+        delete _sharedInstance;
 }
 
 

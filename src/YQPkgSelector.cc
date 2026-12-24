@@ -903,9 +903,9 @@ YQPkgSelector::addMenus()
     extrasMenu->addAction( _( "Show &Products"         ), this, SLOT( showProducts()    ) );
     extrasMenu->addAction( _( "Show Package &Changes"  ), this, SLOT( showAutoPkgList() ) );
 
-    extrasMenu->addAction( _( "Show &History"          ),
+    extrasMenu->addAction( _( "Show &History" ),
                            Qt::CTRL | Qt::SHIFT | Qt::Key_H,
-                           this, SLOT( showHistory()     ) );
+                           this, SLOT( showHistory() ) );
 
     extrasMenu->addSeparator();
 
@@ -1564,8 +1564,7 @@ YQPkgSelector::showHistory()
 {
     try
     {
-        ZyppHistoryBrowser dialog;
-        dialog.exec();
+        ZyppHistoryBrowser::openSharedInstance();
     }
     catch ( const FileException & exception )
     {
