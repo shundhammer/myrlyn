@@ -160,29 +160,29 @@ signals:
 protected:
 
     /**
+     * Confirm all pending licenses. Return 'true' if confirmed.
+     **/
+    bool confirmAllLicenses();
+
+    /**
+     * Confirm all automatic changes. Return 'true' if confirmed.
+     **/
+    bool confirmAutoChanges();
+
+    /**
      * Return 'true' if the "Automatic Changes" dialog should be shown upon
      * accepting the changes.
      **/
     virtual bool showAutoChangesDialog() { return false; }
 
     /**
-     * Show all license agreements the user has not confirmed yet
-     * (for all packages that will be installed, and in YOU mode also for
-     * patches).
+     * Show all license agreements the user has not confirmed yet.
      *
      * Returns 'true' if all licenses were confirmed, 'false' if one or more
      * licenses were not confirmed (in which case some packages might be set to
      * S_TABOO, which might require another resolver run).
      **/
     bool showPendingLicenseAgreements();
-
-    /**
-     * Show all license agreements in a resolvable range. To be used with
-     * zyppPkgBegin() and zyppPkgEnd() or with zyppPatchesBegin() and
-     * zyppPatchesEnd().
-     **/
-    bool showPendingLicenseAgreements( ZyppPoolIterator begin,
-                                       ZyppPoolIterator end );
 
     /**
      * Event handler for keyboard input - for debugging and testing.

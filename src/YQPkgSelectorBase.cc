@@ -196,6 +196,7 @@ bool YQPkgSelectorBase::pendingChanges()
 
 void YQPkgSelectorBase::reject()
 {
+    ZyppHistoryBrowser::closeSharedInstance();
     bool changes = pendingChanges();
     bool confirm = false;
 
@@ -242,42 +243,12 @@ void YQPkgSelectorBase::reject()
 void YQPkgSelectorBase::accept()
 {
     ZyppHistoryBrowser::closeSharedInstance();
-    bool confirmedAllLicenses;
 
-    do
-    {
-        // Force final dependency resolving
-        if ( resolveDependencies() == QDialog::Rejected )
-            return;
+    if ( ! confirmAllLicenses() )
+        return;
 
-        confirmedAllLicenses = showPendingLicenseAgreements();
-
-    } while ( ! confirmedAllLicenses ); // Some packages will be set to S_TABOO - need another solver run
-
-    if ( showAutoChangesDialog() )
-    {
-        // Show which packages are installed/deleted automatically
-        QString msg =
-            "<p><b>"
-            // Dialog header
-            + _( "Automatic Changes" )
-            + "</b></p>"
-            // Detailed explanation ( automatic word wrap! )
-            + "<p>"
-            + _( "In addition to your manual selections, the following packages"
-                 " have been changed to resolve dependencies:" )
-            + "<p>";
-
-        if ( YQPkgChangesDialog::showChangesDialog( this,
-                                                    msg,
-                                                    _( "C&ontinue" ), _( "&Cancel" ),
-                                                    YQPkgChangesDialog::FilterAutomatic,
-                                                    YQPkgChangesDialog::OptionAutoAcceptIfEmpty )
-             == QDialog::Rejected )
-        {
-            return;
-        }
-    }
+    if ( ! confirmAutoChanges() )
+        return;
 
     if ( checkDiskUsage() == QDialog::Rejected )
         return;
@@ -298,27 +269,55 @@ void YQPkgSelectorBase::accept()
 }
 
 
-bool YQPkgSelectorBase::showPendingLicenseAgreements()
+bool YQPkgSelectorBase::confirmAllLicenses()
 {
-    logInfo() << "Showing all pending license agreements" << endl;
+    bool confirmedAllLicenses;
 
-    bool allConfirmed = true;
+    do
+    {
+        // Force final dependency resolving
+        if ( resolveDependencies() == QDialog::Rejected )
+            return false;
 
-#if 0
-    allConfirmed = showPendingLicenseAgreements( zyppPatchesBegin(), zyppPatchesEnd() );
-#endif
+        confirmedAllLicenses = showPendingLicenseAgreements();
 
-    allConfirmed = showPendingLicenseAgreements( zyppPkgBegin(), zyppPkgEnd() ) && allConfirmed;
+    } while ( ! confirmedAllLicenses ); // Some packages will be set to S_TABOO - need another solver run
 
-    return allConfirmed;
+    return true;
 }
 
 
-bool YQPkgSelectorBase::showPendingLicenseAgreements( ZyppPoolIterator begin, ZyppPoolIterator end )
+bool YQPkgSelectorBase::confirmAutoChanges()
 {
+    if ( ! showAutoChangesDialog() )
+        return true;
+
+    // Show which packages are installed/deleted automatically
+    QString msg =
+        "<p><b>"
+        // Dialog header
+        + _( "Automatic Changes" )
+        + "</b></p>"
+        // Detailed explanation ( automatic word wrap! )
+        + "<p>"
+        + _( "In addition to your manual selections, the following packages"
+             " have been changed to resolve dependencies:" )
+        + "<p>";
+
+    return YQPkgChangesDialog::showChangesDialog( this,
+                                                  msg,
+                                                  _( "C&ontinue" ), _( "&Cancel" ),
+                                                  YQPkgChangesDialog::FilterAutomatic,
+                                                  YQPkgChangesDialog::OptionAutoAcceptIfEmpty );
+}
+
+
+bool YQPkgSelectorBase::showPendingLicenseAgreements()
+{
+    logInfo() << "Showing all pending license agreements" << endl;
     bool allConfirmed = true;
 
-    for ( ZyppPoolIterator it = begin; it != end; ++it )
+    for ( ZyppPoolIterator it = zyppPkgBegin(); it != zyppPkgEnd(); ++it )
     {
         ZyppSel sel = (*it);
 
