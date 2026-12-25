@@ -8,7 +8,7 @@
     <x>0</x>
     <y>0</y>
     <width>1034</width>
-    <height>498</height>
+    <height>508</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -185,12 +185,12 @@
       <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeType">
-      <enum>QSizePolicy::Policy::Expanding</enum>
+      <enum>QSizePolicy::Policy::MinimumExpanding</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
        <width>20</width>
-       <height>95</height>
+       <height>10</height>
       </size>
      </property>
     </spacer>
