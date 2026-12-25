@@ -249,7 +249,7 @@ dependencies.</string>
      </property>
     </spacer>
    </item>
-   <item>
+   <item alignment="Qt::AlignmentFlag::AlignRight">
     <widget class="QDialogButtonBox" name="buttonBox">
      <property name="orientation">
       <enum>Qt::Orientation::Horizontal</enum>
