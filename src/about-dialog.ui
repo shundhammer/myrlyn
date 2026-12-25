@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>702</width>
+    <width>664</width>
     <height>504</height>
    </rect>
   </property>
@@ -24,7 +24,7 @@
     <number>25</number>
    </property>
    <property name="rightMargin">
-    <number>25</number>
+    <number>6</number>
    </property>
    <item>
     <layout class="QHBoxLayout" name="ContentHBox">
