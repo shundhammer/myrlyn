@@ -2,7 +2,6 @@
 #
 # CMakeLists.txt for myrlyn/src
 
-include( ../VERSION.cmake )
 include( GNUInstallDirs )
 
 set( CMAKE_AUTORCC ON )
@@ -168,9 +167,6 @@ qt_add_executable( ${TARGETBIN}
 #
 # Compile options and definitions
 #
-
-# Make the version from ../../VERSION.cmake available as a #define
-target_compile_definitions( ${TARGETBIN} PUBLIC VERSION="${VERSION}" )
 
 if ( USE_RPM_GROUPS )
   message( STATUS "Using RPM groups" )

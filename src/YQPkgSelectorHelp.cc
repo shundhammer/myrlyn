@@ -20,6 +20,7 @@
 #include "utf8.h"
 #include "ui_about-dialog.h"
 #include "SysUtil.h"
+#include "Version.h"
 #include "YQPkgSelector.h"
 
 
@@ -32,9 +33,9 @@ void YQPkgSelector::myrlynHomePage() const
 }
 
 
-void YQPkgSelector::helpLatestRelease() const
+void YQPkgSelector::helpThisRelease() const
 {
-    openInBrowser( "https://github.com/shundhammer/myrlyn/releases" );
+    openInBrowser( RELEASE_URL );
 }
 
 
@@ -87,7 +88,7 @@ void YQPkgSelector::about()
     ui.setupUi( &aboutDialog );
 
     QString text = ui.heading->text();
-    text += QString( " %1" ).arg( VERSION );
+    text += QString( " %1" ).arg( MYRLYN_VERSION );
     ui.heading->setText( text );
 
     QStringList contributors = QStringList() << "\n"  // The "\n" is needed for the join()

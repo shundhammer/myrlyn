@@ -22,6 +22,7 @@
 #include "Logger.h"
 #include "MyrlynApp.h"
 #include "Translator.h"
+#include "Version.h"
 #include "ZyppHistory.h"
 #include "YQIconPool.h"
 #include "utf8.h"
@@ -168,10 +169,7 @@ parseCommandLineOptions( QStringList & argList )
 
 void logVersion()
 {
-    // VERSION is imported from the toplevel VERSION.cmake file
-    // via a compiler command line "-DVERSION=..."
-
-    logInfo() << progName << "-" << VERSION
+    logInfo() << progName << "-" << MYRLYN_VERSION
               << " built with Qt " << QT_VERSION_STR
               << endl;
 }

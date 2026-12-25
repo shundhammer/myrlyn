@@ -214,7 +214,7 @@ public slots:
     void helpDevelopmentStatus() const;
 
     void myrlynHomePage()        const;
-    void helpLatestRelease()     const;
+    void helpThisRelease()       const;
 
     /**
      * Display an about page.

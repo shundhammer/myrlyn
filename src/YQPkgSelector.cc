@@ -51,6 +51,7 @@
 #include "MyrlynApp.h"
 #include "RepoConfigDialog.h"
 #include "SysUtil.h"
+#include "Version.h"
 #include "ZyppHistory.h"
 #include "ZyppHistoryBrowser.h"
 #include "ZyppHistoryParser.h"
@@ -962,7 +963,7 @@ YQPkgSelector::addMenus()
 
         helpMenu->addSeparator();
         helpMenu->addAction( _( "&Development Status"       ), this, SLOT( helpDevelopmentStatus() ) );
-        helpMenu->addAction( _( "&Latest Release"           ), this, SLOT( helpLatestRelease()     ) );
+        helpMenu->addAction( _( "&This Release"             ), this, SLOT( helpthisRelease()       ) );
     }
 
 
@@ -970,7 +971,7 @@ YQPkgSelector::addMenus()
     // Program name and version in the top right corner
     //
 
-    QString txt( "Myrlyn-" VERSION );
+    QString txt( "Myrlyn-" MENUBAR_VERSION );
     _menuBar->setCornerWidget( new QLabel( txt ) );
 }
 
