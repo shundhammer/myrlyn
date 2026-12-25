@@ -963,7 +963,7 @@ YQPkgSelector::addMenus()
 
         helpMenu->addSeparator();
         helpMenu->addAction( _( "&Development Status"       ), this, SLOT( helpDevelopmentStatus() ) );
-        helpMenu->addAction( _( "&This Release"             ), this, SLOT( helpthisRelease()       ) );
+        helpMenu->addAction( _( "&This Release"             ), this, SLOT( helpThisRelease()       ) );
     }
 
 
