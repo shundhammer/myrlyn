@@ -8,7 +8,7 @@
     <x>0</x>
     <y>0</y>
     <width>1034</width>
-    <height>563</height>
+    <height>573</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,7 +16,7 @@
   </property>
   <layout class="QVBoxLayout" name="outerVBox" stretch="0,1,1,1,0,0">
    <property name="spacing">
-    <number>12</number>
+    <number>0</number>
    </property>
    <property name="leftMargin">
     <number>20</number>
@@ -46,12 +46,12 @@
       <enum>Qt::Orientation::Vertical</enum>
      </property>
      <property name="sizeType">
-      <enum>QSizePolicy::Policy::Expanding</enum>
+      <enum>QSizePolicy::Policy::MinimumExpanding</enum>
      </property>
      <property name="sizeHint" stdset="0">
       <size>
        <width>20</width>
-       <height>96</height>
+       <height>30</height>
       </size>
      </property>
     </spacer>
@@ -190,7 +190,7 @@
      <property name="sizeHint" stdset="0">
       <size>
        <width>20</width>
-       <height>30</height>
+       <height>60</height>
       </size>
      </property>
     </spacer>
@@ -249,7 +249,7 @@
      <property name="sizeHint" stdset="0">
       <size>
        <width>100</width>
-       <height>25</height>
+       <height>45</height>
       </size>
      </property>
     </spacer>
