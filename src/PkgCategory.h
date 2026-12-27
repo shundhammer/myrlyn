@@ -215,10 +215,20 @@ protected:
     void checkToolkit( ZyppPkg pkg );
 
     /**
-     * Check apps that are a known exception, and set their internal fields
-     * accordingly.
+     * Fix up the game / non-game (app) category for packages that are known by
+     * name
      **/
-    void checkKnownAppExceptions( const QString & pkgName );
+    void fixupKnownCategories        ( const QString & name );
+    void fixupKnownGamesCategories   ( const QString & name );
+    void fixupKnownNonGamesCategories( const QString & name );
+
+    /**
+     * Fix up used toolkits for packages that are known by name
+     **/
+    void fixupKnownToolkits        ( const QString & name );
+    void fixupKnownGamesToolkits   ( const QString & name );
+    void fixupKnownNonGamesToolkits( const QString & name );
+
 
     /**
      * Check games that are a known exception, and set their internal fields

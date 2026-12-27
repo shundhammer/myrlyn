@@ -54,8 +54,8 @@ PkgCategory::PkgCategory( ZyppSel sel )
     checkGame( pkg, name );
     checkToolkit( pkg );
 
-    checkKnownAppExceptions ( name );
-    checkKnownGameExceptions( name );
+    fixupKnownCategories( name );
+    fixupKnownToolkits  ( name );
 }
 
 
@@ -341,54 +341,57 @@ PkgCategory::isKnownNonApp( const QString & name )
 
 
 void
-PkgCategory::checkKnownAppExceptions( const QString & name )
+PkgCategory::fixupKnownCategories( const QString & name )
+{
+    fixupKnownGamesCategories   ( name );
+    fixupKnownNonGamesCategories( name );
+}
+
+void
+PkgCategory::fixupKnownToolkits( const QString & name )
+{
+    fixupKnownGamesToolkits   ( name );
+    fixupKnownNonGamesToolkits( name );
+}
+
+
+void
+PkgCategory::fixupKnownGamesCategories( const QString & name )
 {
     if ( _isGame )
         return;
 
-    if ( name == "amfora" ||
-         name == "mc"        )
-    {
-        _usesTextMode = true;
-        return;
-    }
+    // Known games that are not marked as such
+    // (no "Amusements/Games" RPM group and not in a "games" pattern)
 
-    if ( name == "audacious" )
+    if ( name == "blinken"    ||
+         name == "bomber"     ||
+         name == "bs"         ||
+         name == "cdogs-sdl"  ||
+         name == "domination" ||
+         name == "galaxis"    ||
+         name == "gnubg"      ||
+         name == "gnugo"      ||
+         name == "golly"      ||
+         name == "kajongg"    ||
+         name == "kanagram"   ||
+         name == "khangman"   ||
+         name == "klettres"   ||
+         name == "naev"       ||
+         name == "nbsdgames"  ||
+         name == "ninvaders"  ||
+         name == "openxcom"      )
     {
-        // requires 'audacious-plugins' -> requires 'Qt6', ...
-        _usesQt = true;
-        _qtMajorVersion = 6;
-
-        _usesOpenGl = true;
-        _usesCairo  = true;
-
-        _usesSdl    = true;
-        _sdlMajorVersion = 3;
-    }
-    else if ( name == "ImHex" )
-    {
-        // requires 'libglfw'
-        _usesOpenGl = true;
-    }
-    else if ( name == "vlc-qt" )
-    {
-        _isApp = true;
-    }
-    else if ( name == "xterm" )
-    {
-        // requires 'xterm-bin' -> requires 'libX...'
-        _usesX11 = true;
+        _isGame = true;
     }
 }
 
 
 void
-PkgCategory::checkKnownGameExceptions( const QString & name )
+PkgCategory::fixupKnownNonGamesCategories( const QString & name )
 {
     if ( ! _isGame )
         return;
-
-    // Known non-games
 
     if ( name.endsWith( "data",   Qt::CaseInsensitive ) ||
          name.endsWith( "server", Qt::CaseInsensitive ) ||
@@ -399,19 +402,26 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
     }
 
     if ( name == "jag-editor"  ||    // Level editor
+         name == "gemrb"       ||    // Game engine
          name == "lcurse"      ||    // Game add-on manager for WoW
          name == "minigalaxy"  ||    // Game launcher for GoG
          name == "PlayOnLinux" ||    // Game launcher
          name == "steam"       ||    // Game launcher
          name == "steamcmd"    ||    // Game launcher
          name == "pgn-extract" ||    // Game files extractor
+         name == "gamescope"   ||    // Wayland compositor
          name == "waywall"        )  // Wayland compositor
     {
         _isGame = false;
-        return;
     }
+}
 
-    // Fix up used toolkits
+
+void
+PkgCategory::fixupKnownGamesToolkits( const QString & name )
+{
+    if ( ! _isGame )
+        return;
 
     if ( name == "0verkill" )
     {
@@ -422,6 +432,10 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
         // requires 'flare-engine' ('flare') -> requires libSDL2
         _usesSdl         = true;
         _sdlMajorVersion = 2;
+    }
+    else if ( name == "gnugo" )
+    {
+        _usesTextMode = true;
     }
     else if ( name == "minetest-game" )
     {
@@ -462,6 +476,48 @@ PkgCategory::checkKnownGameExceptions( const QString & name )
     {
         // requires 'yamagi-quake2' -> requires 'openGL'
         _usesOpenGl = true;
+    }
+}
+
+
+void
+PkgCategory::fixupKnownNonGamesToolkits( const QString & name )
+{
+    if ( _isGame )
+        return;
+
+    if ( name == "amfora" ||
+         name == "mc"        )
+    {
+        _usesTextMode = true;
+        return;
+    }
+
+    if ( name == "audacious" )
+    {
+        // requires 'audacious-plugins' -> requires 'Qt6', ...
+        _usesQt = true;
+        _qtMajorVersion = 6;
+
+        _usesOpenGl = true;
+        _usesCairo  = true;
+
+        _usesSdl    = true;
+        _sdlMajorVersion = 3;
+    }
+    else if ( name == "ImHex" )
+    {
+        // requires 'libglfw'
+        _usesOpenGl = true;
+    }
+    else if ( name == "vlc-qt" )
+    {
+        _isApp = true;
+    }
+    else if ( name == "xterm" )
+    {
+        // requires 'xterm-bin' -> requires 'libX...'
+        _usesX11 = true;
     }
 }
 
