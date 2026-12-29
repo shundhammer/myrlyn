@@ -19,7 +19,7 @@
 %define         libzypp_devel_version libzypp-devel >= 17.21.0
 Name:           myrlyn
 # If you change the version here, don't forget src/Version.h !
-Version:        1.1.3
+Version:        1.2.0
 Release:        0
 Summary:        Package manager GUI
 License:        GPL-2.0-only
