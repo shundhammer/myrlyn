@@ -128,6 +128,20 @@ _[↗ Go to topic](inst-summary.md)_
   - Check for auto-deleted packages
 
 
+## App Explorer View
+
+_[↗ Go to topic](app-explorer.md)_
+
+- The general idea
+  - Motivation: The numbers game
+  - Focusing on the interesting packages
+  - The App Explorer
+
+- What makes a package an app?
+- Used toolkits and technologies
+- Games
+
+
 ## Package Classification View
 
 _[↗ Go to topic](classification.md)_

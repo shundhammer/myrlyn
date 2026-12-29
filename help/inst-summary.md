@@ -90,6 +90,6 @@ next time you use it.
 
 -------------------------
 
-_Next: [↗ Package Classification View](classification.md)_
+_Next: [↗ App Explorer View](app-explorer.md)_
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 _Previous: [↗ Patterns](patterns.md)_

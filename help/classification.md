@@ -92,4 +92,4 @@ More information in the
 
 _Next: [↗ Repositories View](repos-view.md)_
   &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-_Previous: [↗ Installation Summary](inst-summary.md)_
+_Previous: [↗ App Explorer View](app-explorer.md)_
