@@ -1,4 +1,4 @@
-# Myrlyn Help: App Explorer
+# Myrlyn Help: App Explorer View
 
 _Author: Stefan Hundhammer (GitHub: @shundhammer)_
 
