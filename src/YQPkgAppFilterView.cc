@@ -27,6 +27,9 @@
 #include "YQi18n.h"
 
 
+#define VERBOSE_QUERY  0
+
+
 /**
    Apps / Games tree:
 
@@ -318,8 +321,13 @@ YQPkgAppFilterView::primaryFilter()
         }
     }
 
+#if VERBOSE_QUERY
+
     logDebug() << "Query for \"" << itemPath( item ) << "\": "
                << count << " results" << endl;
+#else
+    Q_UNUSED( count );
+#endif
 
     emit filterFinished();
 }
