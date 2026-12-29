@@ -18,8 +18,8 @@
 #define Version_h
 
 
-#define MYRLYN_VERSION   "1.2.0"    // add "-git" after a release
-#define MENUBAR_VERSION  "1.2.0 "   // add "+ "   after a release
+#define MYRLYN_VERSION   "1.2.0-git"  // add "-git" after a release
+#define MENUBAR_VERSION  "1.2.0+ "    // add "+ "   after a release
 
 #define RELEASE_VERSION  "1.2.0"
 #define RELEASE_BASE_URL "https://github.com/shundhammer/myrlyn/releases/tag/"

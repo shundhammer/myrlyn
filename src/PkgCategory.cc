@@ -347,6 +347,7 @@ PkgCategory::fixupKnownCategories( const QString & name )
     fixupKnownNonGamesCategories( name );
 }
 
+
 void
 PkgCategory::fixupKnownToolkits( const QString & name )
 {
