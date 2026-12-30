@@ -198,6 +198,12 @@ protected:
      **/
     bool confirmExpiredGpgKey( const zypp::PublicKey & key ) const;
 
+    /**
+     * Check if this is one of the known "zombie" GPG keys that keep coming
+     * back from the repo after deleting, and are still expired.
+     **/
+    bool isKnownZombieGpgKey( const zypp::PublicKey & key ) const;
+
 
     //
     // Data members

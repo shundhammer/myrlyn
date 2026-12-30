@@ -27,6 +27,7 @@
 #include <zypp/ZConfig.h>
 #include <zypp/target/rpm/RpmDb.h>
 
+#include "BaseProduct.h"
 #include "Exception.h"
 #include "ExpiredGpgKeyDialog.h"
 #include "KeyRingCallbacks.h"
@@ -180,7 +181,12 @@ void MyrlynRepoManager::checkGpgKeys()
     {
         logInfo() << "Checking GPG key: " << key.name() << endl;
 
-        if ( key.expired() )
+#if 1
+        if ( isKnownZombieGpgKey( key ) )
+            continue;
+#endif
+
+        if ( key.expired() && ! isKnownZombieGpgKey( key ) )
         {
             handleExpiredGpgKey( key );
         }
@@ -439,4 +445,43 @@ bool MyrlynRepoManager::confirmExpiredGpgKey( const zypp::PublicKey & key ) cons
     int result = dialog.exec();
 
     return result == QDialog::Accepted;
+}
+
+
+bool MyrlynRepoManager::isKnownZombieGpgKey( const zypp::PublicKey & key ) const
+{
+    bool    isKnownZombie = false;
+    QString keyName       = fromUTF8( key.name() ).toLower();
+    QString arch          = BaseProduct::arch().toLower();
+
+    if ( arch != "x86_64" && arch != "aarch64" )
+        return isKnownZombie;
+
+    if ( ! keyName.contains( "zsystem" ) &&
+         ! keyName.contains( "powerpc" )
+#if 1
+         && ! keyName.contains( "schlander" )
+#endif
+         )
+    {
+        return isKnownZombie;
+    }
+
+    QString fingerprint = fromUTF8( zypp::str::gapify( key.fingerprint(), 4 ) ).toUpper().simplified();
+
+    // Issue #183, boo#1292942, boo#1291447
+
+    if ( fingerprint == "F00C 20EF 1E11 14C9 B5F6 9B22 76CA 4244 F6AB 3975" ||  // zSystems
+         fingerprint == "C577 93C3 67EE 0C0D F822 A35C ED0E 8FB1 8EDE 3E07" ||  // PowerPC
+         keyName.contains( "schlander" ) ) // Debug
+    {
+        isKnownZombie = true;
+
+        logInfo() << "Known zombie GPG key: " << key.name() << endl;
+        logInfo() << "Fingerprint: " << fingerprint << endl;
+        logInfo() << "IGNORING this key; it's irrelevant for this "
+                  << arch << " architecture anyway." << endl;
+    }
+
+    return isKnownZombie;
 }
