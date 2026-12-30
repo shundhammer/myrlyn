@@ -32,10 +32,11 @@ class BaseProduct
 public:
 
     static QString name()      { return instance()->_name;      }
-    static QString version()   { return instance()->_version;   }
     static QString summary()   { return instance()->_summary;   }
     static QString shortName() { return instance()->_shortName; }
     static QString vendor()    { return instance()->_vendor;    }
+    static QString version()   { return instance()->_version;   }
+    static QString arch()      { return instance()->_arch;      }
 
     /**
      * Write the base product to the log.
@@ -50,10 +51,11 @@ protected:
     // Data members
 
     QString _name;
-    QString _version;
     QString _summary;
     QString _shortName;
     QString _vendor;
+    QString _version;
+    QString _arch;
 };
 
 

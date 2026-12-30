@@ -45,6 +45,7 @@ BaseProduct::instance()
             inst->_summary   = fromUTF8( product->summary()           );
             inst->_shortName = fromUTF8( product->shortName()         );
             inst->_version   = fromUTF8( product->edition().version() );
+            inst->_arch      = fromUTF8( product->arch().asString()   );
             inst->_vendor    = fromUTF8( product->vendor()            );
         }
         else
@@ -61,8 +62,9 @@ void BaseProduct::log()
 {
     logInfo() << "Base product" << endl;
     logInfo() << "  Name:       " << instance()->_name      << endl;
-    logInfo() << "  Version:    " << instance()->_version   << endl;
     logInfo() << "  Summary:    " << instance()->_summary   << endl;
     logInfo() << "  Short name: " << instance()->_shortName << endl;
     logInfo() << "  Vendor:     " << instance()->_vendor    << endl;
+    logInfo() << "  Version:    " << instance()->_version   << endl;
+    logInfo() << "  Arch:       " << instance()->_arch      << endl;
 }
